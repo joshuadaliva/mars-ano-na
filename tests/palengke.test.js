@@ -12,7 +12,7 @@ const run = (code, r, l) => p.evaluate(q => __e(q), `(()=>{${START(r, l)}${code}
 /* the place */
 test('place: only round 2 is the market, and switching back and forth leaves nothing behind', async () => {
   const o = await run(`const out=[];for(const k of[0,1,0,2,1,1,3,4,1,4,0]){cr=k;world();reset();out.push([k,town.visible,DK[1].visible,houses.length,doors.length,solids.length,hides.length,hides.filter(hon).length,POINTS.length,COIN.length,solids.filter(q=>q.k).length,blocked.reduce((a,b)=>a+b,0),npcs.map(n=>[n.hx.toFixed(1),n.hz.toFixed(1)].join()).join(' ')])}return out`);
-  const first = {}; for (const q of o) { const k = q[0]; assert.equal(q[1], k != 1, 'street shown in round ' + (k + 1)); assert.equal(q[2], k == 1); assert.equal(q[3], k == 1 ? 0 : 6); assert.equal(q[4], k == 1 ? 0 : 12); assert.equal(q[10] > 0, k == 1); if (first[k]) assert.deepEqual(q, first[k], 'round ' + (k + 1) + ' changed after a visit elsewhere'); else first[k] = q }
+  const first = {}; for (const q of o) { const k = q[0]; const street = k != 1 && k != 2; assert.equal(q[1], street, 'street shown in round ' + (k + 1)); assert.equal(q[2], k == 1); assert.equal(q[3], street ? 6 : 0); assert.equal(q[4], street ? 12 : 0); assert.equal(q[10] > 0, !street); if (first[k]) assert.deepEqual(q, first[k], 'round ' + (k + 1) + ' changed after a visit elsewhere'); else first[k] = q }
 });
 test('place: plenty of cover, everything reachable, nothing overlaps, everyone stands on free floor', async t => {
   const o = await run(`const S0=[ci(P.x),cj(P.z)],seen=new Set([S0+'']),q=[S0];while(q.length){const[i,j]=q.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b,k=u+','+v;if(u<0||v<0||u>=GX||v>=GZ||blocked[v*GX+u]||seen.has(k))continue;seen.add(k);q.push([u,v])}}
@@ -143,9 +143,9 @@ test('Buboy and the crowds work here too', async () => {
 test('caught anywhere: she always has room to stand in front of you, and a palusot puts you back', async () => {
   const o = await run(`const bad=[];let n=0;const L=[...hides.map(h=>[h.ox,h.oz]),...POINTS,MK.start.p];for(const[x,z]of L){n++;reset();mode='play';G.intro=false;G.pal=1;P.x=x;P.z=z;P.yaw=R()*6.28;push3();A.x=x+1;A.z=z;caught();const dark=!!dark_;for(let i=0;i<200&&mode=='caught';i++)tick(1/60);if(mode!='sing'){bad.push([x,z,mode]);continue}const w=roomAt(P.yaw);if(!dark&&w<1.3)bad.push([x,z,'room '+w]);sg.p=sg.c;note();for(let i=0;i<110;i++)tick(1/60);if(mode!='play'||!DK[1].visible||town.visible||vm.visible)bad.push([x,z,'after',mode])}lightsOn();return{n,bad}`); assert.ok(o.n > 60); assert.deepEqual(o.bad, []);
 });
-test('winning: nothing stands between you and her store, the words fit, and round 3 is the street again', async () => {
-  const o = await run(`const line=solids.filter(s=>s.k!='mars'&&s.x1>-.7&&s.x0<.7&&s.z1>-16.4&&s.z0<-8.9).map(s=>s.k);G.t=179.99;tick(1/30);const m=[mode];for(let i=0;i<400&&mode=='win';i++)tick(1/60);const b_=$('banner').textContent;m.push(mode);while(mode=='talk'){const a=$('opts').children[0];a.click()}m.push(mode);for(let i=0;i<500&&mode=='party';i++)tick(1/60);m.push(mode);$('next').click();if(pending){const f=pending;pending=null;f()}return{line,b_,m,cr,town:town.visible,h:houses.length}`);
-  assert.deepEqual(o.line, []); assert.equal(o.b_, 'SARADO NA ANG PALENGKE!'); assert.deepEqual(o.m, ['win', 'talk', 'party', 'end']); assert.equal(o.cr, 2); assert.equal(o.town, true); assert.equal(o.h, 6);
+test('winning: nothing stands between you and her store, the words fit, and round 3 opens in its own place', async () => {
+  const o = await run(`const line=solids.filter(s=>s.k!='mars'&&s.x1>-.7&&s.x0<.7&&s.z1>-16.4&&s.z0<-8.9).map(s=>s.k);G.t=179.99;tick(1/30);const m=[mode];for(let i=0;i<400&&mode=='win';i++)tick(1/60);const b_=$('banner').textContent;m.push(mode);while(mode=='talk'){const a=$('opts').children[0];a.click()}m.push(mode);for(let i=0;i<500&&mode=='party';i++)tick(1/60);m.push(mode);$('next').click();if(pending){const f=pending;pending=null;f()}return{line,b_,m,cr,mk:DK[1].visible,sk:DK[2].visible}`);
+  assert.deepEqual(o.line, []); assert.equal(o.b_, 'SARADO NA ANG PALENGKE!'); assert.deepEqual(o.m, ['win', 'talk', 'party', 'end']); assert.equal(o.cr, 2); assert.equal(o.mk, false); assert.equal(o.sk, true);
 });
 test('items: thrown ones never leave the market, and every item lands where you can get it', async () => {
   const o = await run(`away();const bad=[];for(let i=0;i<120;i++){const q=pick(POINTS);P.x=q[0];P.z=q[1];P.yaw=R()*6.28;P.pitch=.9;G.shot=null;G.toot=null;fling(i%2?'candy':'throws');for(let k=0;k<200&&G.shot;k++){mode='play';G.done=false;tick(1/60);if(G.shot&&(Math.abs(G.shot.x)>BX||Math.abs(G.shot.z)>BZ))bad.push([G.shot.x,G.shot.z])}if(G.shot)bad.push('still flying');A.st='roam';A.wait=1e9;mode='play';G.done=false}for(let i=0;i<40;i++){reset();for(const q of items)if(!free(q.x,q.z))bad.push([q.k,q.x,q.z])}mode='play';return bad`); assert.deepEqual(o, []);
@@ -155,7 +155,7 @@ test('words: nothing in round 2 still talks about the tiangge or the street', as
 });
 test('home: each round shows its place first, then the occasion', async () => {
   const q = await still(await open(b, s.url, { width: 390, height: 844, tb: 2 }));
-  assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('#rds button')].map(b => [b.querySelector('.rp').textContent, b.querySelector('.rn').textContent])), [['Barangay', 'Bagong Taon'], ['Palengke', 'Sweldo'], ['Barangay', 'Kuwentahan'], ['Barangay', 'Naka-lock'], ['Barangay', 'Naka-lock']]);
+  assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('#rds button')].map(b => [b.querySelector('.rp').textContent, b.querySelector('.rn').textContent])), [['Barangay', 'Bagong Taon'], ['Palengke', 'Sweldo'], ['Eskwelahan', 'Kuwentahan'], ['Barangay', 'Naka-lock'], ['Barangay', 'Naka-lock']]);
   assert.match(await q.locator('#rds button').nth(1).getAttribute('aria-label'), /Round 2: Palengke, Sweldo/); assert.deepEqual(q.errors, []); await q.context().close();
 });
 test('speed: the market is no heavier to draw than the street rounds', async t => {
