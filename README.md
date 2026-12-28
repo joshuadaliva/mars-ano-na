@@ -1,6 +1,6 @@
 # Mars, Ano Na?
 
-A first-person 3D hide-and-chase game set in a small Philippine barangay. You owe Mars money, you have none, and you have to hide for 3 minutes. Five rounds, each with its own scenery and ending.
+A first-person 3D hide-and-chase game set in a small Philippine barangay and its open-air market. You owe Mars money, you have none, and you have to hide for 3 minutes. Five rounds, each with its own scenery and ending.
 
 ## Play it on your computer
 
