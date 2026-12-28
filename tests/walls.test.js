@@ -35,6 +35,10 @@ test('every hiding spot, house and corner can still be reached in every round', 
   const p = await page(), r = JSON.parse(await p.evaluate(() => __e(`(()=>{const bad=[];for(let k=0;k<5;k++){cr=k;world();const to=[...hides.filter(hon).map(h=>[h.n,h.ox,h.oz]),...POINTS.map(q=>['point',...q]),...houses.map(h=>[h.name,h.X(2.4),h.cz+1.2])];for(const[n,x,z]of to){const q=path(0,2.9,x,z),e=q[q.length-1];if(!e||hyp(e[0]-x,e[1]-z)>1)bad.push([k,n,x,z])}}return JSON.stringify(bad)})()`)));
   assert.deepEqual(r, []);
 });
+test('a noise from inside an object, a locked house or beyond the wall never leaves her standing there', async t => {
+  const p = await page(), r = JSON.parse(await p.evaluate(() => __e(`(()=>{const out=[];for(let k=0;k<5;k++){cr=k;world();let worst=0,n=0;const L=[...solids.filter(s=>!s.door&&Math.min(s.x1-s.x0,s.z1-s.z0)>1.2).map(s=>[(s.x0+s.x1)/2,(s.z0+s.z1)/2]),...houses.map(h=>[h.cx,h.cz]),[30,0],[0,-30]];for(const[x,z]of L){reset();mode='play';G.intro=false;A.first=false;G.pl=[];G.sn=G.fire=G.amp=G.kd=1e9;nav();A.x=0;A.z=0;A.st='roam';A.list=[];A.wait=0;if(!noise(x,z,99))continue;n++;const l=A.list;let still=0,mx=0;for(let i=0;i<30*25&&A.list===l&&l.length;i++){P.x=x>0?-17:17;P.z=z>0?-19.5:19.5;A.dis=9;A.see=0;A.vis=false;const ax=A.x,az=A.z;nenaTick(1/30);still=A.wait<=0&&A.stun<=0&&hyp(A.x-ax,A.z-az)<.001?still+1:0;mx=Math.max(mx,still)}worst=Math.max(worst,mx)}out.push([k+1,n,worst])}return JSON.stringify(out)})()`)));
+  t.diagnostic(JSON.stringify(r)); for (const q of r) { assert.ok(q[1] >= 4); assert.ok(q[2] < 45, 'round ' + q[0] + ': stood still for ' + q[2] + ' frames') } await p.context().close();
+});
 test('she is still caught-up-close dangerous: catching works beside a wall', async () => {
   const p = await page(); const m = await p.evaluate(() => __e(`(()=>{cr=0;world();reset();mode='play';G.intro=false;hidden=null;const h=houses[1],x=h.X(4.6)+.35;P.x=x;P.z=h.cz+3;A.x=x;A.z=h.cz+1.6;A.yaw=0;A.st='chase';A.stun=0;A.wait=0;for(let i=0;i<40&&mode=='play';i++)tick(1/30);return mode})()`)); assert.equal(m, 'caught');
 });

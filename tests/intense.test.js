@@ -10,7 +10,7 @@ const run = (code, r, l) => p.evaluate(q => __e(q), `(()=>{${START(r, l)}${code}
 test('events: 300 schedules per round keep every rule', async () => {
   for (let r = 0; r < 5; r++) {
     const o = await run(`const core=PH[cr].slice(0,4).map(q=>q[1]),bad=[],orders=new Set(),first=new Set(),ex=new Set();for(let i=0;i<300;i++){const q=plan();const t=q.map(e=>e[0]);if(q.length!=(cr?7:6))bad.push('count');if(!core.every(c=>q.some(e=>e[1]==c)))bad.push('missing');if(new Set(q.map(e=>e[1])).size!=q.length)bad.push('twice');if(t[0]<24||t[t.length-2]>138.01)bad.push('range');for(let k=1;k<t.length-1;k++)if(t[k]-t[k-1]<12.99)bad.push('gap');const z=q[q.length-1];if(z[0]!=150||z[1]!='SAGAD MODE')bad.push('sagad');if(q.find(e=>e[1]=='si Buboy')[0]<45)bad.push('buboy early');orders.add(q.map(e=>e[1]).join());first.add(q[0][1]);q.forEach(e=>core.includes(e[1])||ex.add(e[1]))}return{bad:[...new Set(bad)],orders:orders.size,first:first.size,ex:ex.size}`, r);
-    assert.deepEqual(o.bad, [], 'round ' + (r + 1)); assert.ok(o.orders > 40, 'only ' + o.orders + ' orders'); assert.ok(o.first >= 4); assert.equal(o.ex, 4);
+    assert.deepEqual(o.bad, [], 'round ' + (r + 1)); assert.ok(o.orders > 40, 'only ' + o.orders + ' orders'); assert.ok(o.first >= 4); assert.equal(o.ex, r == 4 ? 5 : 4);
   }
 });
 test('events: the next game never opens with the same event', async () => {
