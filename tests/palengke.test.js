@@ -26,10 +26,10 @@ test('place: plenty of cover, everything reachable, nothing overlaps, everyone s
 test('start: tap Round 2, watch her arrive, and play, on a phone', async () => {
   const q = await open(b, s.url, { ...ui, tb: 5 }); const mode = m => q.waitForFunction(m => __e('mode') == m, m, { timeout: 20000 });
   await q.locator('#rds button').nth(1).tap(); assert.equal(await q.evaluate(() => __e('town.visible')), false); await q.locator('#rds button').nth(1).tap();
-  await mode('talk'); assert.match(await q.locator('#say').textContent(), /palengke/); await q.evaluate(() => __e("window.cut_=[];{const o=animNena;}")); await q.locator('#opts button').tap(); await mode('cut'); await q.waitForFunction(() => __e('mode') != 'cut', null, { timeout: 20000 });
+  await mode('story'); assert.match(await q.locator('#sy').textContent(), /palengke/); await q.waitForTimeout(500); await q.locator('#story').tap({ position: { x: 60, y: 40 } }); await mode('cut'); await q.waitForFunction(() => __e('mode') != 'cut', null, { timeout: 20000 });
   assert.match(await q.locator('#hint').textContent(), /Round 2/); await q.waitForFunction(() => !document.getElementById('hx').disabled); await q.locator('#hx').tap(); await mode('play');
   const o = await q.evaluate(() => __e("({near:solids.filter(s=>s.k=='jeep').map(s=>hyp(P.x-clamp(P.x,s.x0,s.x1),P.z-clamp(P.z,s.z0,s.z1)))[0],free:!blocked[cj(P.z)*GX+ci(P.x)],goal:$('goal').textContent,lamp:$('lamp').offsetWidth})"));
-  assert.ok(o.near < 2, 'beside the jeepney: ' + o.near); assert.ok(o.free); assert.match(o.goal, /Paparating/); assert.equal(o.lamp, 0); assert.deepEqual(q.errors, []); await q.context().close();
+  assert.ok(o.near < 2, 'beside the jeepney: ' + o.near); assert.ok(o.free); assert.match(o.goal, /Paparating/); assert.ok(o.lamp > 0); assert.deepEqual(q.errors, []); await q.context().close();
 });
 test('start: she walks in without crossing anything, and there is time to hide before she looks', async () => {
   const o = await run(`const bad=[];reset();mode='cut';G.ct=0;for(let i=0;i<150&&mode=='cut';i++){tick(1/60);const x=A.x,z=A.z;if(solids.some(s=>x>s.x0-.2&&x<s.x1+.2&&z>s.z0-.2&&z<s.z1+.2))bad.push([x,z])}const out=[];for(const i of hides.map((h,i)=>[hyp(h.ox-MK.start.p[0],h.oz-MK.start.p[1]),i]).sort((a,b)=>a[0]-b[0]).slice(0,2)){for(const l of[0,1,2]){setLv(l);reset();mode='play';G.sn=1e9;G.pl=[];const h=hides[i[1]];let t=0;const D={x:P.x,z:P.z,yaw:0,path:[],re:0};while(t<14&&mode=='play'){if(!hidden){walkTo(D,h.ox,h.oz,5,1/30);P.x=D.x;P.z=D.z;if(hyp(D.x-h.ox,D.z-h.oz)<.8&&t>.5)enter(h)}inp.breath=!!hidden&&nd()<3.6;tick(1/30);t+=1/30}out.push([l,h.n,mode,A.st=='chase'])}}inp.breath=false;setLv(1);return{bad,out}`);
@@ -43,8 +43,8 @@ test('opening: it is built ahead on the home and end screens, never for someone 
 });
 
 /* no flashlight */
-test('no flashlight: not in the hand, no button, no light, whatever happens', async () => {
-  const o = await run(`const st=()=>[P.lamp,torch.intensity,vm.visible,$('lamp').hidden];const out={};step(3);out.start=st();lampKey();step(2);out.key=st();enter(hides[3]);step(2);act();step(2);out.hide=st();patay();step(5);out.dark=st();step(640);out.after=st();palusot();sg.p=sg.c;note();step(110);out.palusot=[mode,...st()];mode='play';openSet(1);edOpen();edClose();shutSet();step(2);out.editor=st();return out`);
+test('no flashlight: a plastic bag in the hand instead, and no light, whatever happens', async () => {
+  const o = await run(`const st=()=>[P.lamp,torch.intensity,vm.it[0].visible,vm.it[1].visible];const out={};step(3);out.start=st();lampKey();step(2);out.key=st();enter(hides[3]);step(2);act();step(2);out.hide=st();patay();step(5);out.dark=st();step(640);out.after=st();palusot();sg.p=sg.c;note();step(110);out.palusot=[mode,...st()];mode='play';openSet(1);edOpen();edClose();shutSet();step(2);out.editor=st();return out`);
   for (const k in o) assert.deepEqual(o[k].slice(-4), [false, 0, false, true], k + ' ' + JSON.stringify(o)); assert.equal(o.palusot[0], 'play');
 });
 test('no flashlight: the other rounds still have it, also right after the market', async () => {
@@ -57,7 +57,7 @@ test('no flashlight: she notices you from closer than on the street', async () =
 test('patay-ilaw: the bulbs go out for 10 seconds, with its own words, then come back', async () => {
   const o = await run(`const txt=[];for(let i=0;i<60;i++){const e=plan().find(q=>q[2]==patay);if(e)txt.push(e[3])}step(2);const pts=DK[1].children.find(m=>m.isPoints),a=pts.visible;patay();step(5);const d=pts.visible;step(620);const c=pts.visible;patay();step(3);reset();mode='play';step(2);return{txt:[...new Set(txt)],a,d,c,e:pts.visible}`);
   assert.deepEqual(o, { txt: ['PATAY ILAW! Dumilim ang palengke!'], a: true, d: false, c: true, e: true });
-  assert.deepEqual(await run(`return[...new Set(Array.from({length:60},()=>plan().find(q=>q[2]==patay)).filter(Boolean).map(q=>q[3]))]`, 0), ['PATAY ILAW! Pati ang flashlight mo!']);
+  assert.deepEqual(await run(`return[...new Set(Array.from({length:60},()=>plan().find(q=>q[2]==patay)).filter(Boolean).map(q=>q[3]))]`, 0), ['PATAY ILAW! Pati ang ilaw mo!']);
 });
 
 /* wet floor */
@@ -73,7 +73,7 @@ test('wet floor: Mars has to slow down there, hunting, chasing and in SAGAD MODE
 });
 test('wet floor: the sign shows once, and waits for its turn', async () => {
   const o = await run(`away();items=[];const sub=()=>[$('banner').textContent,$('sub').textContent];P.x=-12;P.z=-9;banner('IBA',1);$('sub').textContent='';step(20);const a=$('banner').textContent;step(50);const c=sub();P.x=0;P.z=6;step(150);banner('X',.1);P.x=-12;P.z=-9;step(60);const d=$('banner').textContent;G.wb=0;G.intro=true;step(30);G.intro=false;return{a,c,d,e:G.wb}`);
-  assert.equal(o.a, 'IBA'); assert.equal(o.c[0], 'BASA ANG SAHIG!'); assert.match(o.c[1], /mabagal din si Mars/); assert.equal(o.d, 'X'); assert.equal(o.e, 0);
+  assert.equal(o.a, 'IBA'); assert.equal(o.c[0], 'BASA ANG SAHIG!'); assert.match(o.c[1], /mabagal din si Aling Maria/); assert.equal(o.d, 'X'); assert.equal(o.e, 0);
 });
 
 /* packing up */
@@ -141,7 +141,7 @@ test('Buboy and the crowds work here too', async () => {
 
 /* endings, items, screen */
 test('caught anywhere: she always has room to stand in front of you, and a palusot puts you back', async () => {
-  const o = await run(`const bad=[];let n=0;const L=[...hides.map(h=>[h.ox,h.oz]),...POINTS,MK.start.p];for(const[x,z]of L){n++;reset();mode='play';G.intro=false;G.pal=1;P.x=x;P.z=z;P.yaw=R()*6.28;push3();A.x=x+1;A.z=z;caught();const dark=!!dark_;for(let i=0;i<200&&mode=='caught';i++)tick(1/60);if(mode!='sing'){bad.push([x,z,mode]);continue}const w=roomAt(P.yaw);if(!dark&&w<1.3)bad.push([x,z,'room '+w]);sg.p=sg.c;note();for(let i=0;i<110;i++)tick(1/60);if(mode!='play'||!DK[1].visible||town.visible||vm.visible)bad.push([x,z,'after',mode])}lightsOn();return{n,bad}`); assert.ok(o.n > 60); assert.deepEqual(o.bad, []);
+  const o = await run(`const bad=[];let n=0;const L=[...hides.map(h=>[h.ox,h.oz]),...POINTS,MK.start.p];for(const[x,z]of L){n++;reset();mode='play';G.intro=false;G.pal=1;P.x=x;P.z=z;P.yaw=R()*6.28;push3();A.x=x+1;A.z=z;caught();const dark=!!dark_;for(let i=0;i<200&&mode=='caught';i++)tick(1/60);if(mode!='sing'){bad.push([x,z,mode]);continue}const w=roomAt(P.yaw);if(!dark&&w<1.3)bad.push([x,z,'room '+w]);sg.p=sg.c;note();for(let i=0;i<110;i++)tick(1/60);if(mode!='play'||!DK[1].visible||town.visible||!vm.it[1].visible)bad.push([x,z,'after',mode])}lightsOn();return{n,bad}`); assert.ok(o.n > 60); assert.deepEqual(o.bad, []);
 });
 test('winning: nothing stands between you and her store, the words fit, and round 3 opens in its own place', async () => {
   const o = await run(`const line=solids.filter(s=>s.k!='mars'&&s.x1>-.7&&s.x0<.7&&s.z1>-16.4&&s.z0<-8.9).map(s=>s.k);G.t=179.99;tick(1/30);const m=[mode];for(let i=0;i<400&&mode=='win';i++)tick(1/60);const b_=$('banner').textContent;m.push(mode);while(mode=='talk'){const a=$('opts').children[0];a.click()}m.push(mode);for(let i=0;i<500&&mode=='party';i++)tick(1/60);m.push(mode);$('next').click();if(pending){const f=pending;pending=null;f()}return{line,b_,m,cr,mk:DK[1].visible,sk:DK[2].visible}`);

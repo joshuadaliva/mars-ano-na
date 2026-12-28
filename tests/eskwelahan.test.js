@@ -34,7 +34,7 @@ test('windows: she sees you through them, walls and shut sides hide you, and nob
 test('start: tap Round 3, watch her arrive, and play, on a phone', async () => {
   const q = await open(b, s.url, { ...ui, tb: 5 }); const mode = m => q.waitForFunction(m => __e('mode') == m, m, { timeout: 20000 });
   await q.locator('#rds button').nth(2).tap(); assert.equal(await q.evaluate(() => __e('DK[2].visible&&!town.visible')), true); await q.locator('#rds button').nth(2).tap();
-  await mode('talk'); assert.match(await q.locator('#say').textContent(), /eskwelahan/); await q.locator('#opts button').tap(); await mode('cut'); await q.waitForFunction(() => __e('mode') != 'cut', null, { timeout: 20000 });
+  await mode('story'); assert.match(await q.locator('#sy').textContent(), /eskwelahan/); await q.waitForTimeout(500); await q.locator('#story').tap({ position: { x: 60, y: 40 } }); await mode('cut'); await q.waitForFunction(() => __e('mode') != 'cut', null, { timeout: 20000 });
   assert.match(await q.locator('#hint').textContent(), /Round 3.*bell/); await q.waitForFunction(() => !document.getElementById('hx').disabled); await q.locator('#hx').tap(); await mode('play');
   const o = await q.evaluate(() => __e("({room:Math.abs(P.x+14.5)<3.9&&Math.abs(P.z-4.25)<4.25,free:!blocked[cj(P.z)*GX+ci(P.x)],goal:$('goal').textContent,lamp:$('lamp').offsetWidth>0})"));
   assert.ok(o.room && o.free && o.lamp, JSON.stringify(o)); assert.match(o.goal, /Papasok/); assert.deepEqual(q.errors, []); await q.context().close();
