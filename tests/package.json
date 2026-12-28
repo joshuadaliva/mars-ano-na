@@ -1,0 +1,6 @@
+{
+  "name": "mars-ano-na-tests",
+  "private": true,
+  "scripts": { "test": "node --test --test-concurrency=3" },
+  "devDependencies": { "playwright": "*" }
+}

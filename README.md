@@ -17,3 +17,14 @@ Then open the address it shows.
 - `index.html`: the whole game
 - `lib/`: three.js r147, the 3D library
 - `fonts/`: Bowlby One and Barlow Semi Condensed
+- `img/`: the logo picture on the loading screen
+- `tests/`: automatic checks, not needed to play
+
+## Tests
+
+They open the real game in Chromium. In the `tests` folder, run:
+
+```
+npm install && npx playwright install chromium
+npm test
+```
