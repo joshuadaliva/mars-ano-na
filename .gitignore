@@ -1,0 +1,24 @@
+# Dependencies
+node_modules
+
+# Vercel
+.vercel
+
+# Environment files / secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / local tool settings
+.vscode/
+.idea/
+*.swp
+.claude/settings.local.json
