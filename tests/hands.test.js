@@ -31,20 +31,27 @@ test('walls: hands draw back a little when a wall is close, and come out again',
 });
 
 /* the swing */
-const SW = `const swing=n=>{const L=[],V=[];let steps=0,ft=P.ft;for(let i=0;i<n;i++){step();if(P.ft!=ft){ft=P.ft;steps++}L.push(hand.position.z);V.push(vm.position.z)}const r=a=>Math.max(...a)-Math.min(...a),mid=a=>(Math.max(...a)+Math.min(...a))/2,ml=mid(L),mv=mid(V);let opp=0,cross=0;for(let i=0;i<n;i++){if((L[i]-ml)*(V[i]-mv)<=0)opp++;if(i&&(L[i]-ml)*(L[i-1]-ml)<0)cross++}return{l:r(L),v:r(V),opp:opp/n,cross,steps}};`;
-test('swing: running moves both arms, one forward while the other is back, once per step', async () => {
+const SW = `const fist=()=>{hc.updateMatrixWorld(true);const l=wp(hand.pose[sel]),el=new T.Vector3(-.13,-.2,.36).applyMatrix4(hand.pose[sel].matrixWorld),r=new T.Vector3(0,0,.06).applyMatrix4(vm.matrixWorld);return[l.x,l.y,l.z,r.x,r.y,r.z,el.x,el.y]};
+const swing=n=>{const F=[];let steps=0,ft=P.ft,dip=0,yy=[];for(let i=0;i<n;i++){step();if(P.ft!=ft){ft=P.ft;steps++}F.push(fist());yy.push(cam.position.y-P.fh)}for(let i=1;i<n-1;i++)if(yy[i]<=yy[i-1]&&yy[i]<yy[i+1])dip++;const c=k=>F.map(f=>f[k]),r=a=>Math.max(...a)-Math.min(...a),mid=a=>(Math.max(...a)+Math.min(...a))/2,L=c(1),V=c(4),ml=mid(L),mv=mid(V);let opp=0,cross=0;for(let i=0;i<n;i++){if(i&&(L[i]-L[i-1])*(V[i]-V[i-1])<=0)opp++;if(i&&(L[i]-ml)*(L[i-1]-ml)<0)cross++}const hi=F[L.indexOf(Math.max(...L))],lo=F[L.indexOf(Math.min(...L))];return{l:r(L),v:r(V),opp:opp/(n-1),cross,steps,dip,inward:hi[0]-lo[0],elbow:Math.max(...F.map(f=>f[7]-f[1])),side:r(c(6)),flash:r(c(3))}};`;
+test('swing: running lifts one fist while the other drops, once per step', async () => {
   const o = await run(SW + `at();hold(0);run_(true);step(30);return swing(120)`);
-  assert.ok(o.l > .11 && o.v > .11, JSON.stringify(o)); assert.ok(o.opp > .93, 'opposite ' + o.opp); assert.ok(Math.abs(o.cross - o.steps) <= 1, JSON.stringify(o)); assert.ok(o.steps >= 5);
+  assert.ok(o.l > .1 && o.v > .1, JSON.stringify(o)); assert.ok(o.opp > .93, 'opposite ' + o.opp); assert.ok(Math.abs(o.cross - o.steps) <= 1, JSON.stringify(o)); assert.ok(o.steps >= 5 && o.steps <= 6, 'jogging rhythm ' + o.steps);
+});
+test('swing: like jogging: the elbow stays below the fist, the fist comes in toward the chest, the arm does not sweep sideways', async t => {
+  for (const k of [0, 1, 2, 3]) { const o = await run(SW + `at();hold(${k});run_(true);step(30);return swing(90)`); if (!k) t.diagnostic(JSON.stringify(o)); assert.ok(o.elbow < -.03, 'elbow ' + o.elbow); assert.ok(o.inward > .02 && o.inward < .16, 'inward ' + o.inward); assert.ok(o.side < .16, 'sideways ' + o.side) }
+});
+test('swing: the view dips once for each step, walking and running', async () => {
+  const o = await run(SW + `const one=on=>{at();hold(0);run_(on);step(40);const q=swing(110);return[q.dip,q.steps]};return[one(false),one(true)]`); for (const q of o) assert.ok(Math.abs(q[0] - q[1]) <= 1 && q[1] >= 4, JSON.stringify(o));
 });
 test('swing: small when walking, smaller when tiptoeing, none when standing or hiding', async () => {
   const o = await run(SW + `const one=(on,m)=>{at();hold(0);run_(on,m);step(40);return swing(70).l};const r=one(true,1),w=one(false,1),q=one(false,.4),z=one(false,0);const h=hides[0];hidden=h;uiHide();step(3);return{r,w,q,z,hid:hand.visible||vm.visible}`);
-  assert.ok(o.w < o.r * .45 && o.w > .015, JSON.stringify(o)); assert.ok(o.q < o.w); assert.ok(o.z < .002); assert.equal(o.hid, false);
+  assert.ok(o.w < o.r * .45 && o.w > .012, JSON.stringify(o)); assert.ok(o.q < o.w); assert.ok(o.z < .002); assert.equal(o.hid, false);
 });
 test('swing: smooth when you start, stop and change between walking and running', async () => {
-  const o = await run(`at();hold(0);step(20);let mx=0,y=0,z=hand.position.z;for(let i=0;i<360;i++){const k=i/40|0;run_(k%3==1,k%3==2?0:1);if(i%120==0)at();const yy=hand.position.y;step();if(i>2){mx=Math.max(mx,Math.abs(hand.position.z-z));y=Math.max(y,Math.abs(hand.position.y-yy))}z=hand.position.z}return[mx,y]`); assert.ok(o[0] < .03 && o[1] < .03, o);
+  const o = await run(`at();hold(0);step(20);let mx=0,y=0,z=hand.position.z;for(let i=0;i<360;i++){const k=i/40|0;run_(k%3==1,k%3==2?0:1);if(i%120==0)at();const yy=hand.position.y;step();if(i>2){mx=Math.max(mx,Math.abs(hand.position.z-z));y=Math.max(y,Math.abs(hand.position.y-yy))}z=hand.position.z}return[mx,y]`); assert.ok(o[0] < .03 && o[1] < .025, o);
 });
 test('swing: the hand that throws or drinks stops swinging, the other one goes on', async () => {
-  const o = await run(`at();hold(3);run_(true);step(40);useItem();step(25);const f=hand.f,V=[];for(let i=0;i<30;i++){step();V.push(vm.position.z)}step(60);return{f,v:Math.max(...V)-Math.min(...V),back:hand.f,left:G.soda}`); assert.ok(o.f < .05); assert.ok(o.v > .09); assert.ok(o.back > .9); assert.equal(o.left, 2);
+  const o = await run(`at();hold(3);run_(true);step(40);useItem();step(25);const f=hand.f,V=[];for(let i=0;i<30;i++){step();V.push(vm.position.y)}step(60);return{f,v:Math.max(...V)-Math.min(...V),back:hand.f,left:G.soda}`); assert.ok(o.f < .05); assert.ok(o.v > .07); assert.ok(o.back > .9); assert.equal(o.left, 2);
 });
 test('swing: hands stay on the screen and away from the middle, on four phone sizes', async () => {
   await Promise.all([[568, 320], [640, 360], [740, 360], [932, 430]].map(async ([width, height]) => { const q = await still(await open(b, s.url, { width, height, tb: 5 }));
