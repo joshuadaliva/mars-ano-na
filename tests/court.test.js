@@ -31,7 +31,7 @@ test('barangay hall: two ways out, and the other one still works when one is blo
 test('start: tap Round 5, watch her arrive, and play, on a phone', async () => {
   const q = await open(b, s.url, { ...ui, tb: 5 }); const mode = m => q.waitForFunction(m => __e('mode') == m, m, { timeout: 20000 });
   await q.locator('#rds button').nth(0).tap(); await q.locator('#rds button').nth(4).tap(); assert.equal(await q.evaluate(() => __e('DK[4].visible&&!town.visible')), true); await q.locator('#rds button').nth(4).tap();
-  await mode('talk'); assert.match(await q.locator('#say').textContent(), /covered court/); await q.locator('#opts button').tap(); await mode('cut'); await q.waitForFunction(() => __e('mode') != 'cut', null, { timeout: 20000 });
+  await mode('story'); assert.match(await q.locator('#sy').textContent(), /covered court/); await q.waitForTimeout(500); await q.locator('#story').tap({ position: { x: 60, y: 40 } }); await mode('cut'); await q.waitForFunction(() => __e('mode') != 'cut', null, { timeout: 20000 });
   assert.match(await q.locator('#hint').textContent(), /Round 5.*tulay na kahoy.*humilik/); await q.waitForFunction(() => !document.getElementById('hx').disabled); await q.locator('#hx').tap(); await mode('play');
   const o = await q.evaluate(() => __e("({gate:P.z>14&&Math.abs(P.x)<3,free:!blocked[cj(P.z)*GX+ci(P.x)],goal:$('goal').textContent,lamp:$('lamp').offsetWidth>0})"));
   assert.equal(o.gate, true); assert.equal(o.free, true); assert.match(o.goal, /Paparating/); assert.equal(o.lamp, true); assert.deepEqual(q.errors, []); await q.context().close();
