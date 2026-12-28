@@ -1,8 +1,8 @@
 const { test, before, after } = require('node:test'), assert = require('node:assert'), { serve, launch, open } = require('./helper');
 let s, b; before(async () => { s = await serve(); b = await launch() }); after(async () => { await b.close(); s.close() });
 const page = async () => { const p = await open(b, s.url, { width: 480, height: 270, phone: false, tb: 5 });
-  await p.evaluate(() => { let n = 11; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 });   // same play every run
-  await p.evaluate(() => { window.requestAnimationFrame = () => 0 }); await p.waitForTimeout(150); return p };
+  await p.evaluate(() => { window.requestAnimationFrame = () => 0 }); await p.waitForTimeout(150);
+  await p.evaluate(() => { let n = 11; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 }); return p };   // same play every run
 const R = ['Bagong Taon', 'Sweldo', 'Kuwentahan', 'Araw ng Puso', 'Bagyo'];
 // how deep a character's real body is inside a wall or cabinet
 const DEEP = `const v=new T.Vector3(),walls=solids.filter(s=>s.see&&!s.door&&!(s.z0<-17&&s.x1<4&&s.x0>-4&&s.z0>-20.9)),skip=new Set([nm.cone]);nm.li.traverse(o=>skip.add(o));
@@ -27,8 +27,8 @@ test('body fitting: open street, wall, corner, SAGAD size, tight gap, inside fur
   assert.equal(r.street.moved, 0); for (const k of ['wall', 'corner']) assert.ok(r[k].gap >= .3, k + ' ' + r[k].gap); assert.ok(r.wall.gap >= .43); assert.ok(r.sagad.gap >= .5, 'sagad ' + r.sagad.gap);
   assert.ok(r.door.gap >= .6 && r.door.moved < .1, 'fits the door ' + JSON.stringify(r.door)); assert.ok(r.worst.same, 'never moved to the other side of a wall'); assert.ok(r.worst.moved < 1, 'moved ' + r.worst.moved);
 });
-test('slipping: 400 falls from random spots, normal and SAGAD size', async t => {
-  const p = await page(), r = JSON.parse(await p.evaluate(q => __e(q), `(()=>{cr=0;world();reset();mode='play';${DEEP}let n=0,bad=0;while(n<400){const i=R()*GX*GZ|0;if(blocked[i])continue;n++;nm.scale.setScalar(n%4?1.08:1.6);A.x=px(i%GX);A.z=pz(i/GX|0);A.yaw=R()*6.28;A.st='chase';A.stun=0;A.bx=null;P.x=A.x+6;P.z=A.z;stun('slip',3.4);for(let q=0;q<30;q++){T0+=1/30;nenaTick(1/30);animNena(T0,0)}if(deep(nm)>.03)bad++}return JSON.stringify({n,bad})})()`));
+for (const c of [0, 4]) test(`slipping in ${R[c]}: 400 falls from random spots, normal and SAGAD size${c ? ', umbrella dropped' : ''}`, async t => {
+  const p = await page(), r = JSON.parse(await p.evaluate(q => __e(q), `(()=>{cr=${c};world();reset();mode='play';${DEEP}let n=0,bad=0;while(n<400){const i=R()*GX*GZ|0;if(blocked[i])continue;n++;nm.scale.setScalar(n%4?1.08:1.6);A.x=px(i%GX);A.z=pz(i/GX|0);A.yaw=R()*6.28;A.st='chase';A.stun=0;A.bx=null;P.x=A.x+6;P.z=A.z;stun('slip',3.4);for(let q=0;q<30;q++){T0+=1/30;nenaTick(1/30);animNena(T0,0)}if(deep(nm)>.03)bad++}return JSON.stringify({n,bad})})()`));
   t.diagnostic(`${r.bad}/${r.n} falls touch a wall`); assert.ok(r.bad / r.n <= .03, JSON.stringify(r));
 });
 test('every hiding spot, house and corner can still be reached in every round', async () => {
