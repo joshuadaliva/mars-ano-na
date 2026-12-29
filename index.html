@@ -727,8 +727,8 @@ const S={
   heart(v){const t=now();tone(62,t,.13,v,'sine',40,gBeat);tone(56,t+.17,.13,v*.8,'sine',38,gBeat)},door(p){hiss(now(),.16,.16,500,3,'bandpass',null,p)},whistle(){const t=now(),v=clamp(.3-hyp(BO.x-P.x,BO.z-P.z)/60,.08,.3);tone(1900,t,.16,v,'sine',2700);tone(2700,t+.2,.34,v,'sine',1800)},toot(v,p){const t=now();for(const[f,d]of[[349,0],[466,.02]]){tone(f,t+d,.2,v*.5,'sawtooth',f*1.02,null,p);tone(f*1.06,t+.24+d,.42,v*.55,'sawtooth',f*.985,null,p)}hiss(t,.05,v*.3,2600,1,'bandpass',null,p)},lay(k){return clip(k,.9,null,wob(.04))||this.slap()},pinto(p){return clip('pinto',.55,p,wob())||this.door(p)},slip(){if(A&&clip('bagsak',clamp(1.15-hyp(A.x-P.x,A.z-P.z)/22,.2,1),clamp(((A.x-P.x)*Math.cos(P.yaw)-(A.z-P.z)*Math.sin(P.yaw))/6,-.8,.8)))return;const t=now();tone(1500,t,.45,.25,'sine',260);tone(90,t+.42,.25,.8,'sine',38);hiss(t+.42,.15,.5,600,.8)},slap(){hiss(now(),.09,.6,1300,.8)}};
 /* ---------- recorded sounds: files in snd/, fetched after the first tap ----------
    Until they arrive, or if they never do, the simple built-in sounds above play instead. */
-const CLP={in1:[0.3,0.242],in2:[0.602,0.278],ou1:[0.94,0.281],ou2:[1.281,0.331],hingal:[1.672,3.038],pigil:[4.769,0.328],buga:[5.157,0.879],gulat:[6.096,0.307],hup:[6.463,0.19],iwas:[6.713,0.295],aray:[7.068,0.541],st0:[7.669,0.123],ma0:[7.852,0.194],st1:[8.106,0.131],ma1:[8.297,0.193],st2:[8.55,0.128],ma2:[8.738,0.189],st3:[8.987,0.122],ma3:[9.169,0.194],kw0:[9.423,0.189],kw1:[9.673,0.198],kw2:[9.931,0.197],katok:[10.188,0.531],kalampag:[10.779,0.844],dapa:[11.683,0.818],bagsak:[12.56,0.96],hagis:[13.58,0.356],lapag:[13.996,0.13],tama:[14.186,0.484],kendi:[14.73,0.228],pulot:[15.017,0.165],lata:[15.242,1.676],pinto:[16.978,0.798],aparador:[17.836,0.675],basa0:[18.57,0.291],basa1:[18.921,0.369]},SNG=['kuya','kuya','','ate',''],
- AWIT=['Nasaan ka na, mahal?','Hinahanap kita…','Kahit magtago ka pa,','maririnig kita!','May utang ka na pagmamahal!','Bayaran mo na ang puso kong','Huwag ka nang magtago!','Laging bukas na lang…'],AWL=8*60/76,TLEN=n=>n=='habol'?64*60/152:38.4;
+const CLP={in1:[0.3,0.281],in2:[0.641,0.305],ou1:[1.006,0.294],ou2:[1.36,0.293],hingal:[1.713,2.402],pigil:[4.175,0.388],buga:[4.623,0.446],gulat:[5.129,0.569],iwas:[5.758,0.356],aray:[6.173,0.73],st0:[6.963,0.142],ma0:[7.165,0.24],st1:[7.465,0.166],ma1:[7.691,0.287],st2:[8.038,0.144],ma2:[8.242,0.228],st3:[8.53,0.167],ma3:[8.757,0.226],kw0:[9.043,0.24],kw1:[9.344,0.218],kw2:[9.621,0.236],katok:[9.918,0.858],kalampag:[10.835,0.818],dapa:[11.713,0.948],bagsak:[12.721,0.84],hagis:[13.622,0.54],lapag:[14.221,0.15],tama:[14.431,0.477],kendi:[14.968,0.221],pulot:[15.25,0.16],lata:[15.47,2.005],pinto:[17.535,0.762],aparador:[18.357,0.727],basa0:[19.144,0.179],basa1:[19.384,0.185],hi1:[19.629,0.421],hi2:[20.111,0.442],ho1:[20.612,0.543],ho2:[21.215,0.462]},SNG=['kuya','kuya','','ate',''],
+ AWIT=['Nasaan ka na, mahal?','Hinahanap kita…','Kahit magtago ka pa,','maririnig kita!','May utang ka na pagmamahal!','Bayaran mo na ang puso kong','Huwag ka nang magtago!','Laging bukas na lang…'],AWL=8*60/76,TLEN=n=>n=='habol'?64*60/152:n[0]=='h'?24:38.4;
 let BUF={},TRK={},clp0=0,trBus=null,trF=null,vkn=0,chT=-9,awT=-9;
 /* one file at a time, the short sounds first; a failed download is tried again later */
 let grabQ=Promise.resolve();
@@ -741,14 +741,15 @@ function trOn(n,loop,off=0){const b=need_(n);if(!b)return null;trOff(n);if(!trBu
 function trOff(n){const k=TRK[n];if(k){try{k.q.stop()}catch(e){}k.g.disconnect();delete TRK[n]}}
 const trV=(n,v,t=.25)=>{if(TRK[n])TRK[n].g.gain.setTargetAtTime(v*mus,now(),t)};
 /* the music follows the hunt: the place's own hiding music, a "kaba" layer that grows as she comes nearer, and the chase */
-function musika(ps){const w=SNG[cr],hide=cr<4?'tago'+cr:'kaba',sg_=w?'awit_'+w:'';need_('tunog');const a=need_(hide),k=need_('kaba'),h=need_('habol');if(sg_)need_(sg_);
-  for(const n in BUF)if(/^(tago|awit)/.test(n)&&n!=hide&&n!=sg_&&BUF[n]!=-1){trOff(n);delete BUF[n]}
-  if(a&&!TRK[hide]&&hide!='kaba'){trOn(hide,1);trOff('kaba')}if(k&&!TRK.kaba)trOn('kaba',1);
+function musika(ps){const w=SNG[cr],hide=cr<4?'tago'+cr:'kaba',sg_=w?'awit_'+w:'';need_('tunog');const air=cr<4?'hangin'+cr:'',a=need_(hide),k=need_('kaba'),h=need_('habol');if(sg_)need_(sg_);const wa=air&&need_(air);
+  for(const n in BUF)if(/^(tago|awit|hangin)/.test(n)&&n!=hide&&n!=sg_&&n!=air&&BUF[n]!=-1){trOff(n);delete BUF[n]}
+  if(a&&!TRK[hide]&&hide!='kaba'){trOn(hide,1);trOff('kaba')}if(k&&!TRK.kaba)trOn('kaba',1);if(wa&&!TRK[air])trOn(air,1);
   const play=mode=='play',ch=chaseMix>.05,d=play&&!G.intro&&P&&A?nd():99,t0=now(),vk=play&&G.fireOn>0&&t0<awT,box=play&&cr==0&&!ps?Math.max(0,1-hyp(P.x+4.7,P.z+10.9)/15)**1.5:0;
   if(ch){if(t0-chT>1.2&&h)trOn('habol',1);chT=t0;if(TRK.habol)TRK.habol.q.playbackRate.value=G.sagad?1.09:1}
   const near=clamp(1-(d-2.5)/12,0,1)**1.4,duck=ps?0:vk?.22:1-.75*box,quiet=mode=='caught'?0:mode=='wakas'?0:mode=='end'?.12:play||mode=='title'?1:.55;
   if(hide!='kaba')trV(hide,ch?0:.62*quiet*duck,ch?.08:.5);
   trV('kaba',ch||!play?0:(.06+.72*near)*duck,ch?.08:.3);trV('habol',ch?.76*(ps?0:vk?.5:1):0,ch?.03:.22);
+  if(wa)TRK[air].g.gain.setTargetAtTime(mode=='caught'?0:mode=='title'?.2:ch?.22:.5,t0,.4);   /* real air of the place: it belongs to the volume slider, not to the music */
   if(trF)trF.frequency.setTargetAtTime(hidden&&play?1500:16000,t0,.15);
   if(cr==0&&sg_&&play&&!TRK[sg_]&&need_(sg_))trOn(sg_,0).q.onended=()=>trOff(sg_);
   if(sg_&&TRK[sg_]){const v=cr==0?.75*box*(ch?.35:1)*(G.fireOn>0?.3:1):vk?1.15:0;TRK[sg_].g.gain.setTargetAtTime(v*Math.max(mus,.35),t0,vk?.05:.3)}
@@ -759,7 +760,7 @@ function awit(){const w=SNG[cr],n='awit_'+w;if(!AC||!w||!need_(n))return false;c
 let hngT=0,hngN=0,hngB=false;
 function hinga(dt){const hold=!!hidden&&inp.breath&&P.breath>0&&!abed()&&!riding();if(hold!=hngB){hngB=hold;clip(hold?'pigil':'buga',hold?.8:P.breath<.35?.95:.5);hngT=hold?0:1.1}if(hold||(hngT-=dt)>0)return;
   const tired=1-P.sta,run=P.run&&P.mv;if(P.boost>0&&!hidden||!run&&tired<.3&&!hidden){hngT=.1;return}
-  const near=hidden&&nd()<5,v=hidden?.13+(near?.12:0)+tired*.3:run?.16+tired*.6:tired*.75,o=hngN++%2;clip(any(o?'ou':'in',2).replace('0','2'),v,null,wob(.05));hngT=(hidden?(near?.62:.95)-tired*.35:run?.36-tired*.06:.42)*(o?1.15:1)}
+  const near=hidden&&nd()<5,v=hidden?.13+(near?.12:0)+tired*.3:run?.16+tired*.6:tired*.75,o=hngN++%2;clip(any(hidden?o?'ho':'hi':o?'ou':'in',2).replace('0','2'),hidden?v*1.5:v,null,wob(.04));hngT=(hidden?(near?.62:.95)-tired*.35:run?.36-tired*.06:.42)*(o?1.15:1)}
 /* the long gasp when she has no breath left */
 const hingal=()=>{hngT=2.9;hngN=0;return clip('hingal',.95)};
 const kubli=o=>o&&o.t=='bed'?clip('dapa',.85):o&&['ride','crowd','sayaw','puno'].includes(o.t)?clip('pulot',.8):clip('aparador',.8);
@@ -1013,7 +1014,7 @@ function wallNear(){const s=Math.sin(P.yaw),c=Math.cos(P.yaw);for(let d=.35;d<.9
 // sopdrinks: white lines rush past while you sprint, and thin out in the last two seconds
 const guhit=(()=>{const n=calm?26:62,A_=new Float32Array(n*9),L=[...Array(n)].map((_,i)=>({a:(i+R()*.8)/n*PI*2,p:R(),v:.8+R()*.9,l:.35+R()*.6,w:.0016+R()*.0042})),e=new T.BufferGeometry();e.setAttribute('position',new T.BufferAttribute(A_,3));const m=new T.Mesh(e,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthTest:false,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;m.renderOrder=-1;m.visible=false;hc.add(m);let o=0;
   const f=(dt,on)=>{o=lerp(o,on?(calm?.3:.72)*clamp(P.boost/2,.15,1):0,Math.min(1,dt*(on?10:6)));if(!m.visible&&o<.01)return;m.visible=o>.012&&!hidden&&!G.done&&P.back<.3;m.material.opacity=o;const H=Math.tan(hc.fov*PI/360),W=H*cam.aspect;let i=0;for(const q of L){q.p+=dt*q.v*(calm?.5:1.9);if(q.p>1){q.p-=1;q.a+=.4+R()*.5}const c=Math.cos(q.a),s=Math.sin(q.a),r0=.66+q.p*.62,r1=r0+q.l,w=q.w*(1+q.p*1.6);A_[i++]=c*W*r0;A_[i++]=s*H*r0+.02;A_[i++]=-1;A_[i++]=c*W*r1-s*w*r1*2;A_[i++]=s*H*r1+.02+c*w*r1*2;A_[i++]=-1;A_[i++]=c*W*r1+s*w*r1*2;A_[i++]=s*H*r1+.02-c*w*r1*2;A_[i++]=-1}e.attributes.position.needsUpdate=true};f.m=m;f.off=()=>{o=0;m.visible=false};return f})();
-function handAct(kind,f){hand.act={kind,f,i:sel,t:0,fired:false};if(kind=='throw'&&!(clip('hagis',.9,null,1,.06)&&clip('hup',.55,null,wob(.04),.08)))hiss(now()+.12,.16,.16,1500,.8);hand.show()}
+function handAct(kind,f){hand.act={kind,f,i:sel,t:0,fired:false};if(kind=='throw'&&!clip('hagis',.9,null,1,.06))hiss(now()+.12,.16,.16,1500,.8);hand.show()}
 function handTick(dt){const a=hand.act,o=[0,0,0,0,0,0];if(a){a.t+=dt;const K=KEY[a.kind];if(a.kind=='drink'&&a.t>.42&&a.t<.95&&(a.g=(a.g||0)-dt)<0){a.g=.17;tone(210,now(),.09,.22,'sine',120)}
     if(!a.fired&&a.t>=HIT[a.kind]){a.fired=true;if(mode=='play'&&!hidden)a.f();hand.show();hudAll()}
     let i=0;while(i<K.length-2&&a.t>K[i+1][0])i++;const A0=K[i],B0=K[i+1],u=clamp((a.t-A0[0])/(B0[0]-A0[0]),0,1),e=u*u*(3-2*u);for(let k=0;k<6;k++)o[k]=lerp(A0[k+1],B0[k+1],e);
