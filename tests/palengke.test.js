@@ -153,9 +153,9 @@ test('items: thrown ones never leave the market, and every item lands where you 
 test('words: nothing in round 2 still talks about the tiangge or the street', async () => {
   const o = await run(`return JSON.stringify([RS[1],TIP[1],LN[1],PH[1].map(q=>[q[1],q[3]])])`); assert.doesNotMatch(o, /tiangge|kalsada|mga ilaw/i); assert.match(o, /PALENGKE/);
 });
-test('home: each round shows its place first, then the occasion', async () => {
+test('home: each round shows its place first, then the down payment or the occasion', async () => {
   const q = await still(await open(b, s.url, { width: 390, height: 844, tb: 2 }));
-  assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('#rds button')].map(b => [b.querySelector('.rp').textContent, b.querySelector('.rn').textContent])), [['Barangay', 'Bagong Taon'], ['Palengke', 'Sweldo'], ['Eskwelahan', 'Kuwentahan'], ['Perya', 'Naka-lock'], ['Sayawan', 'Naka-lock']]);
+  assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('#rds button')].map(b => [b.querySelector('.rp').textContent, b.querySelector('.rn').textContent])), [['Barangay', 'Down: ₱1,000'], ['Palengke', 'Sweldo'], ['Eskwelahan', 'Kuwentahan'], ['Perya', 'Naka-lock'], ['Sayawan', 'Naka-lock']]);
   assert.match(await q.locator('#rds button').nth(1).getAttribute('aria-label'), /Round 2: Palengke, Sweldo/); assert.deepEqual(q.errors, []); await q.context().close();
 });
 test('speed: the market is no heavier to draw than the street', async t => {

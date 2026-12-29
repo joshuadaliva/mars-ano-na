@@ -18,7 +18,7 @@ for (const [w, h] of [[320, 568], [340, 624], [360, 661], [375, 667], [390, 844]
 test('locked rounds say so and cannot be opened', async () => {
   await p.evaluate(() => __e('SV.tb=0;SV.st=[];cr=0;drawNg()'));
   const r = await p.evaluate(() => [...document.querySelectorAll('#rds button')].map(q => [q.disabled, q.querySelector('.rn').textContent]));
-  assert.deepEqual(r, [[false, 'Bagong Taon'], [true, 'Naka-lock'], [true, 'Naka-lock'], [true, 'Naka-lock'], [true, 'Naka-lock']]);
+  assert.deepEqual(r, [[false, 'Down: ₱1,000'], [true, 'Naka-lock'], [true, 'Naka-lock'], [true, 'Naka-lock'], [true, 'Naka-lock']]);
 });
 test('the last round keeps its name secret until it is finished', async () => {
   await p.evaluate(() => __e('SV.tb=4;SV.st=[3,2,1,3];drawNg()'));
