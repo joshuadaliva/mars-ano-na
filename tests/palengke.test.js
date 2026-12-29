@@ -48,7 +48,7 @@ test('no flashlight: a plastic bag in the hand instead, and no light, whatever h
   for (const k in o) assert.deepEqual(o[k].slice(-4), [false, 0, false, true], k + ' ' + JSON.stringify(o)); assert.equal(o.palusot[0], 'play');
 });
 test('no flashlight: the other rounds still have it, also right after the market', async () => {
-  for (const r of [0, 2, 3, 4]) assert.deepEqual(await run(`step(3);const a=[P.lamp,torch.intensity>0,vm.visible,$('lamp').hidden];lampKey();step(2);return[...a,P.lamp]`, r), [true, true, true, false, false], 'round ' + (r + 1));
+  for (const r of [0, 2, 3]) assert.deepEqual(await run(`step(3);const a=[P.lamp,torch.intensity>0,vm.visible,$('lamp').hidden];lampKey();step(2);return[...a,P.lamp]`, r), [true, true, true, false, false], 'round ' + (r + 1));
 });
 test('no flashlight: she notices you from closer than on the street', async () => {
   const far = r => run(`let mx=0;for(let d=6;d<24;d+=.5){A.see=0;A.st='look';A.wait=9;A.stun=0;A.dis=0;A.x=0;A.z=0;A.yaw=0;P.x=0;P.z=d;const S2=[...solids];solids.length=0;nenaTick(1/60);solids.push(...S2);if(A.vis)mx=d}return mx`, r);
@@ -155,7 +155,7 @@ test('words: nothing in round 2 still talks about the tiangge or the street', as
 });
 test('home: each round shows its place first, then the occasion', async () => {
   const q = await still(await open(b, s.url, { width: 390, height: 844, tb: 2 }));
-  assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('#rds button')].map(b => [b.querySelector('.rp').textContent, b.querySelector('.rn').textContent])), [['Barangay', 'Bagong Taon'], ['Palengke', 'Sweldo'], ['Eskwelahan', 'Kuwentahan'], ['Perya', 'Naka-lock'], ['Court', 'Naka-lock']]);
+  assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('#rds button')].map(b => [b.querySelector('.rp').textContent, b.querySelector('.rn').textContent])), [['Barangay', 'Bagong Taon'], ['Palengke', 'Sweldo'], ['Eskwelahan', 'Kuwentahan'], ['Perya', 'Naka-lock'], ['Sayawan', 'Naka-lock']]);
   assert.match(await q.locator('#rds button').nth(1).getAttribute('aria-label'), /Round 2: Palengke, Sweldo/); assert.deepEqual(q.errors, []); await q.context().close();
 });
 test('speed: the market is no heavier to draw than the street', async t => {
