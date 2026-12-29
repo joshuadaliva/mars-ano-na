@@ -14,9 +14,9 @@ test('list: hidden while she looks for you and chases you, out when she catches 
     const o = await run(r, `const out=[],see=()=>out.push([item(),list()]);step(2);see();P.x=0;P.z=14;A.x=0;A.z=8;A.st='chase';A.wait=0;step(5);see();caught();let hid=0;for(let i=0;i<200&&mode=='caught';i++){tick(1/60);hid+=!list()||nm.it.visible}out.push([mode,hid]);step(5);see();sg.p=sg.c;note();for(let i=0;i<150&&mode=='sing';i++)step();step(2);see();return out`);
     assert.deepEqual(o, [[K[r], false], [K[r], false], ['sing', 0], ['', true], [K[r], false]], PL[r]) }
 });
-test('list: on the first screen she still holds it; in her story and in the talk at the end she has her item', async () => {
+test('list: on the first screen she still holds it; in her story and in the ending she has her item', async () => {
   for (const r of A5) {
-    const o = await run(r, `const out=[];mode='title';step(2);out.push([item(),list()]);hintOk=false;story();G.ct=1;nextShot();step(3);out.push([item(),list()]);fresh();if(cr<4){A.x=0;A.z=-11.6;meet();step(3);out.push([item(),list()])}return out`); assert.deepEqual(o, [['', true], [K[r], false], ...(r < 4 ? [[K[r], false]] : [])], PL[r]) }
+    const o = await run(r, `const out=[];mode='title';step(2);out.push([item(),list()]);hintOk=false;story();G.ct=1;nextShot();step(3);out.push([item(),list()]);fresh();if(cr<4){wakas();step(3);out.push([item(),list()])}return out`); assert.deepEqual(o, [['', true], [K[r], false], ...(r < 4 ? [[K[r], false]] : [])], PL[r]) }
 });
 test('beam: only in the Barangay, near and far, calm and chasing', async () => {
   for (const r of [0, 1, 2, 3, 4, 0]) {

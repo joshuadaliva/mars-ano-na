@@ -91,9 +91,9 @@ test('ride: nothing blocks the view out of the seat, all the way round', async (
 test('ride: SAGAD MODE, a brownout, Buboy, the finish and a new game while you are up there', async () => {
   const o = await run(`const out={};away();ride();step(300);sagad();let n=0;while(riding()&&n++<900)step();out.sagad=[mode,A.st,free(P.x,P.z),P.lamp];reset();mode='play';G.intro=false;A.first=false;G.pl=[];G.sn=G.fire=G.amp=1e9;away();ride();step(200);patay();step(300);out.dark=[riding(),mode];while(riding())step();out.dark.push(free(P.x,P.z));G.bo=0;
    reset();mode='play';G.intro=false;A.first=false;G.pl=[];G.sn=G.fire=G.amp=1e9;away();bub();BO.st='follow';BO.t=0;BO.wh=9;ride();step(400);out.boy=[riding(),mode,A.saw];while(riding())step();
-   reset();mode='play';G.intro=false;A.first=false;G.pl=[];G.sn=G.fire=G.amp=1e9;away();ride();step(200);G.t=179.99;step(3);out.win=[mode,!!hidden,P.x,P.z,+cam.position.y.toFixed(1)];
+   reset();mode='play';G.intro=false;A.first=false;G.pl=[];G.sn=G.fire=G.amp=1e9;away();ride();step(200);G.t=179.99;step(3);out.win=[mode,!!hidden,riding(),cam.position.y<2];
    reset();mode='play';G.intro=false;A.first=false;away();ride();step(200);reset();mode='play';step(2);out.again=[!!hidden,!!G.rt,G.rd||0,+cam.position.y.toFixed(1)];return out`);
-  assert.deepEqual(o, { sagad: ['play', 'chase', true, true], dark: [true, 'play', true], boy: [true, 'play', false], win: ['win', false, 0, -9.4, 1.6], again: [false, false, 0, 1.6] });
+  assert.deepEqual(o, { sagad: ['play', 'chase', true, true], dark: [true, 'play', true], boy: [true, 'play', false], win: ['wakas', false, false, true], again: [false, false, 0, 1.6] });
 });
 test('ride: getting off never drops you on top of her or into something, wherever she stands', async () => {
   const o = await run(`const bad=[];for(const[x,z]of[...W.outs,W.wait,[-12.5,-12.2],[-14,-13],[-11,-12.8]]){G.rd=0;away();ride();step(700);A.x=x;A.z=z;A.wait=9;A.st='roam';A.dis=9;let m=0;while(riding()&&m++<60){A.x=x;A.z=z;step()}if(nd()<1.2||!free(P.x,P.z)||mode!='play')bad.push([x,z,nd(),mode]);mode='play';G.done=false}return bad`); assert.deepEqual(o, []);
@@ -137,7 +137,7 @@ test('parade: in SAGAD MODE they panic and run, and no longer hide you; a new ga
 });
 test('parade: hiding from inside it, getting caught beside it and winning during it all behave', async () => {
   const o = await run(`away();${PIN}join();step(3);const h=hides[0];enter(h);step(3);const a=[!!G.pin,$('hide').className.includes('para'),$('hide').style.opacity];hidden=null;uiHide();join();step(2);G.pal=1;const m0=W.men.map(m=>m.m);caught();const close=m0.filter(m=>m.visible&&hyp(m.position.x-P.x,m.position.z-P.z)<3.4).length;for(let i=0;i<200&&mode=='caught';i++)tick(1/60);sg.p=sg.c;note();for(let i=0;i<110;i++)tick(1/60);const back=[mode,m0.every(m=>m.visible)];away();A.stun=9;G.t=179.99;step(3);return{a,close,back,win:mode,ban:$('hide').style.opacity}`);
-  assert.deepEqual(o, { a: [false, false, '1'], close: 0, back: ['play', true], win: 'win', ban: '0' });
+  assert.deepEqual(o, { a: [false, false, '1'], close: 0, back: ['play', true], win: 'wakas', ban: '0' });
 });
 test('small map: the carnival, the wheel, the mascots, and her face while you ride', async () => {
   const o = await run(`away();mapBase();const k=mKey,c=mBase.getContext('2d'),px_=(x,z)=>[...c.getImageData((x+BX+MO)*MQ,(z+BZ+MO)*MQ,1,1).data].slice(0,3).join();const out={col:new Set([px_(0,-5),px_(14.6,-6.4),px_(0,8),px_(-12.5,-16),px_(-3,-19)]).size};cr=0;world();reset();mapBase();out.other=mKey!=k;cr=3;world();reset();mode='play';G.intro=false;A.first=false;G.pl=[];away();A.dis=9;let n=0;const f=mc.drawImage.bind(mc);mc.drawImage=(...a)=>{if(a[0]==mFace)n++;return f(...a)};stand();mini(1);out.before=n;ride();step(30);n=0;mini(1);out.riding=n>0;parada();step(5);mini(2);delete mc.drawImage;return out`);
@@ -189,9 +189,9 @@ test('people: all four can be talked to, give their gift, and say where Mars is'
 test('caught anywhere: she always has room to stand in front of you, and a palusot puts you back', async () => {
   const o = await run(`const bad=[];let n=0;const L=[...hides.map(h=>[h.ox,h.oz]),...POINTS,PY.start.p];for(const[x,z]of L){n++;reset();mode='play';G.intro=false;G.pal=1;P.x=x;P.z=z;P.yaw=R()*6.28;push3();A.x=x+1;A.z=z;caught();for(let i=0;i<200&&mode=='caught';i++)tick(1/60);if(mode!='sing'){bad.push([x,z,mode]);continue}const w=roomAt(P.yaw);if(w<1.3)bad.push([x,z,'room '+w]);sg.p=sg.c;note();for(let i=0;i<110;i++)tick(1/60);if(mode!='play'||!DK[3].visible||town.visible)bad.push([x,z,'after',mode])}return{n,bad}`); assert.ok(o.n > 60); assert.deepEqual(o.bad, []);
 });
-test('winning: nothing stands between you and her store, Kap pops up on clear ground, and round 5 is the party', async () => {
-  const o = await run(`const line=solids.filter(s=>s.k!='mars'&&s.x1>-.7&&s.x0<.7&&s.z1>-16.4&&s.z0<-8.9).map(s=>s.k),kp=solids.filter(s=>s.see&&s.k!='mars'&&s.x1>1.2&&s.x0<2&&s.z1>-12.1&&s.z0<-9.4).map(s=>s.k);G.t=179.99;tick(1/30);const m=[mode];for(let i=0;i<400&&mode=='win';i++)tick(1/60);const b_=$('banner').textContent;m.push(mode);let kap_=0;while(mode=='talk'){for(let i=0;i<20;i++)tick(1/60);kap_=kap_||kap.visible;const a=$('opts').children[0];a.click()}m.push(mode);for(let i=0;i<500&&mode=='party';i++)tick(1/60);m.push(mode);$('next').click();if(pending){const f=pending;pending=null;f()}return{line,kp,b_,m,kap_:!!kap_,cr,t:town.visible,py:DK[3].visible,cc:DK[4].visible}`);
-  assert.deepEqual(o, { line: [], kp: [], b_: 'ALAS DOSE NA!', m: ['win', 'talk', 'party', 'end'], kap_: true, cr: 4, t: false, py: false, cc: true });
+test('winning: it is midnight, then round 5 is the party', async () => {
+  const o = await run(`G.t=179.99;tick(1/30);const m=[mode];for(let i=0;i<900&&mode=='wakas';i++)tick(1/30);const b_=$('banner').textContent;m.push(mode);$('next').click();if(pending){const f=pending;pending=null;f()}return{b_,m,cr,t:town.visible,py:DK[3].visible,cc:DK[4].visible}`);
+  assert.deepEqual(o, { b_: 'ALAS DOSE NA!', m: ['wakas', 'end'], cr: 4, t: false, py: false, cc: true });
 });
 test('items: thrown ones never leave the carnival, and every item lands where you can get it', async () => {
   const o = await run(`away();const bad=[];for(let i=0;i<120;i++){const q=pick(POINTS);P.x=q[0];P.z=q[1];P.yaw=R()*6.28;P.pitch=.9;G.shot=null;G.toot=null;fling(i%2?'candy':'throws');for(let k=0;k<200&&G.shot;k++){mode='play';G.done=false;tick(1/60);if(G.shot&&(Math.abs(G.shot.x)>BX||Math.abs(G.shot.z)>BZ))bad.push([G.shot.x,G.shot.z])}if(G.shot)bad.push('still flying');A.st='roam';A.wait=1e9;mode='play';G.done=false}for(let i=0;i<40;i++){reset();for(const q of items)if(!free(q.x,q.z))bad.push([q.k,q.x,q.z])}mode='play';return bad`); assert.deepEqual(o, []);

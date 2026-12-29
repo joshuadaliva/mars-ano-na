@@ -60,7 +60,7 @@ test('hat: Ninong wears the Santa hat for New Year only, also when you go back a
 /* voices and colours */
 test('voice: only one place in the code picks the pitch, and everyone who talks has a voice', () => {
   assert.equal((code.match(/[^.\w]speak\(/g) || []).length, 2, 'speak is called from vo only'); const VO = code.match(/const VO=\{([^}]*)\}/)[1], names = [...VO.matchAll(/(?:'([^']+)'|(\w+)):/g)].map(q => q[1] || q[2]);
-  const said = new Set([...code.matchAll(/\b(?:say|talk|L|v)\('([A-Z][^']*)',/g)].map(q => q[1])); said.delete('Ikaw at Aling Maria'); for (const n of said) assert.ok(names.includes(n), n + ' has no voice'); assert.ok(said.size >= 10); assert.equal(new Set([...VO.matchAll(/:([\d.]+)/g)].map(q => q[1])).size, names.length, 'two people share a voice');
+  const said = new Set([...code.matchAll(/\b(?:say|talk|L|v|wSay)\((?:[\d.]+,)?'([A-Z][^']*)',/g)].map(q => q[1])); said.delete('Ikaw at Aling Maria'); for (const n of said) assert.ok(names.includes(n), n + ' has no voice'); assert.ok(said.size >= 10); assert.equal(new Set([...VO.matchAll(/:([\d.]+)/g)].map(q => q[1])).size, names.length, 'two people share a voice');
 });
 test('voice: the same person sounds the same in every place, whatever they say, and every line is spoken', async () => {
   const seen = {}; for (const r of A5) {
@@ -90,7 +90,7 @@ test('baon: the lunch bag hangs from your hand at school only, swings when you r
   const o = await run(2, `step(60);const h=!!vm.hang,a=vm.hang.rotation.z;inp.run=true;inp.mz=-1;let mx=0,mn=0;for(let i=0;i<120;i++){P.x=0;P.z=6;P.sta=1;step();mx=Math.max(mx,vm.hang.rotation.z);mn=Math.min(mn,vm.hang.rotation.z)}inp.mz=0;inp.run=false;step(200);return{h,sw:mx-mn,back:Math.abs(vm.hang.rotation.z-a)}`); assert.equal(o.h, true); assert.ok(o.sw > .05 && o.sw < 1.2, JSON.stringify(o)); assert.ok(o.back < .03, JSON.stringify(o));
   for (const r of [0, 3, 4]) assert.equal(await run(r, `step(3);return!!vm.hang`), false, PL[r]);
 });
-test('ending at school: the calculator joke stays, then she sees the lunch bag and still wants her money', async () => {
-  const o = await run(2, `setFace('calm');const L=[];meet();for(let i=0;i<12&&!$('talk').hidden;i++){L.push($('who').textContent+': '+$('say').textContent+' / '+$('opts').children[0].textContent);$('opts').children[0].click()}return{L,mode,u:peso(owe(1))}`);
-  const t = o.L.join('\n'); assert.match(t, /anak ng tubo/); assert.match(t, /kaninong baon 'yan\? \/ Sa anak ko, Mars\. Naiwan niya\./); assert.ok(o.L.at(-1).includes(`Pero ${o.u} na ang utang mo!`), o.L.at(-1)); assert.equal(o.mode, 'party');
+test('ending at school: the interest gives her a headache, and it still goes up', async () => {
+  const o = await run(2, `const u=peso(owe(1));G.t=179.99;tick(1/30);const L=new Set();for(let i=0;i<900&&mode=='wakas';i++){tick(1/30);L.add($('sub').textContent)}return{L:[...L].join('\\n'),u,e:$('end').textContent}`);
+  assert.match(o.L, /₱500, may tubo… tapos may tubo ang tubo…/); assert.match(o.L, /sumakit ang ulo ko/); assert.ok(o.e.includes(o.u));
 });
