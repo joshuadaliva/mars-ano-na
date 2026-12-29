@@ -157,12 +157,12 @@ test('one song: every place starts at its own part, the heartbeat drums stay in 
   assert.deepEqual(p.errors, []); await p.close();
 });
 for (const [name, f, want] of [
-  ['she sees you', `S.spot()`, 'hoy'], ['caught', `caught()`, 'bum'], ['a coin', `earn(5,undefined,undefined,'barya')`, 'barya'], ['money', `earn(0,null,'AMPAO!')`, 'kwarta'], ['picking something up', `S.coin()`, 'ayos'], ['you lost', `finish('lose')`, 'sayang'],
+  ['she sees you', `S.spot()`, 'hoy'], ['caught', `caught()`, 'bum'], ['money', `S.cash()`, 'kwarta'], ['a good trick', `S.ding()`, 'ding'], ['something finished', `S.tada()`, 'tada'], ['picking something up', `S.coin()`, 'ayos'], ['you lost', `finish('lose')`, 'sayang'],
 ]) test('effect: ' + name + ' has its own sound, once', async () => {
-  const p = await game(1); const l = await p.E(`LOG.length=0;${f};LOG.join(' ')`), n = l.split(' ').filter(x => /^(hoy|bum|barya|kwarta|ayos|sayang)$/.test(x)); assert.deepEqual(n, [want], l); assert.deepEqual(p.errors, []); await p.close();
+  const p = await game(1); const l = await p.E(`LOG.length=0;${f};LOG.join(' ')`), n = l.split(' ').filter(x => /^(hoy|bum|kwarta|ayos|sayang|ding|tada)$/.test(x)); assert.deepEqual(n, [want], l); assert.deepEqual(p.errors, []); await p.close();
 });
-test('effect: winning has no sad trombone; escaping sounds "correct"', async () => {
-  const p = await game(1); assert.ok(!/sayang/.test(await p.E(`LOG.length=0;finish('win');LOG.join(' ')`))); assert.match(await p.E(`String(document.scripts[document.scripts.length-1].textContent).includes("G.lus}!\`,'ayos')")+''`), /true/); await p.close();
+test('effect: winning has no sad trombone', async () => {
+  const p = await game(1); assert.ok(!/sayang/.test(await p.E(`LOG.length=0;finish('win');LOG.join(' ')`))); await p.close();
 });
 test('the clock ticks once a second in the last ten seconds only', async () => {
   const p = await game(1); const l = await p.E(`(()=>{const f=()=>{A.st='look';A.wait=1e9;A.see=0;P.x=0;P.z=6;A.x=BX-2;A.z=BZ-2};G.t=LV.n-14;const a=count_(tRun(3.8,f));G.t=LV.n-10.05;const b=count_(tRun(8,f));return[a,b]})()`.replace(/count_\(/g, "(l=>l.split(' ').filter(x=>x=='tik').length)(")); assert.equal(l[0], 0); assert.ok(l[1] >= 7 && l[1] <= 9, 'ticks ' + l[1]); await p.close();
@@ -206,4 +206,37 @@ test('soft drink: opens, gulps while the can is at the mouth, a soft sigh of Mar
   // a breath has no pitch: nothing repeats itself between 80 and 400 times a second
   const c = await p.E(`(()=>{const b=BUF.tunog,x=b.getChannelData(0),r=b.sampleRate,o=.2+clp0+CLP.lata[0];let hi=0;for(let t=1.2;t<1.5;t+=.05){const s=x.subarray(Math.round((o+t)*r),Math.round((o+t+.05)*r));let z=0;for(const v of s)z+=v*v;for(let k=Math.round(r/400);k<r/80;k++){let q=0;for(let i=0;i+k<s.length;i++)q+=s[i]*s[i+k];hi=Math.max(hi,q/z)}}return hi})()`); assert.ok(c < .5, 'no voice in it ' + c);
   const l = await p.E(`LOG.length=0;G.soda=1;handAct('drink',drink);while(hand.act)handTick(1/30);LOG.join(' ')`); assert.equal(count(l, /^lata$/), 1, 'once: ' + l); await p.close();
+});
+
+// ---- the sound of money is only for money: there are no coins in the game
+const PERA = /^(kwarta|barya|ayos|ding|tada)!?$/, heard = async (p, code) => (await p.E(`LOG.length=0;${code};LOG.join(' ')`)).split(' ').filter(x => PERA.test(x));
+const quiet = `A.st='look';A.wait=1e9;A.stun=0;A.x=0;A.z=0;P.x=0;P.z=6;SV.ms=[];`;
+test('she slips on the peel: only the slip is heard, nothing on top of it', async () => {
+  const p = await game(1), l = await p.E(`${quiet}{const m=peelMesh();G.peels=[{x:A.x,z:A.z,m}]}LOG.length=0;for(let i=0;i<12&&A.sk!='slip';i++)tick(1/30);const b=$('banner').textContent;LOG.join(' ')+'|'+b`);
+  assert.match(l, /NADULAS!/); assert.equal(count(l.split('|')[0], /^bagsak$/), 1, l); assert.deepEqual(l.split('|')[0].split(' ').filter(x => PERA.test(x)), []); assert.deepEqual(p.errors, []); await p.close();
+});
+test('torotot and candy: one small ding, no money', async () => {
+  const p = await game(1); assert.deepEqual(await heard(p, `${quiet}G.sagad=false;lure({x:3,z:3,ok:false})`), ['ding']); assert.match(await p.E(`$('banner').textContent`), /NAILIHIS/);
+  assert.deepEqual(await heard(p, `${quiet}snack()`), ['ding']); assert.match(await p.E(`$('banner').textContent`), /NAPAHINTO/); await p.close();
+});
+test('escaping from a chase keeps its own sound', async () => {
+  const p = await game(1), l = await heard(p, `${quiet}SV.lus={};A.x=BX-2;A.z=BZ-2;P.x=2-BX;P.z=2-BZ;A.st='chase';A.saw=false;A.lost=9.2;A.lx=A.x;A.lz=A.z;tick(1/30)`); assert.match(await p.E(`$('banner').textContent`), /LUSOT/); assert.deepEqual(l, ['ayos']); await p.close();
+});
+test('excuse, mission, record, rank: ta-da, and the excuse can still be heard over it', async () => {
+  const p = await game(1);
+  const v = await p.E(`window.VL=[];{const o=S.tada;S.tada=function(v){VL.push(v===undefined?.8:v);return o.call(this,v)}}0`);
+  assert.deepEqual(await heard(p, `${quiet}palusot();sg.p=sg.c;note()`), ['tada']); assert.ok(await p.E('VL[0]<=.5'), 'soft under her voice'); assert.deepEqual(await heard(p, `sg.cool=0;sg.p=sg.c+.9;note()`), [], 'a bad excuse is not praised');
+  await p.E(`mode='play';$('sing').hidden=true;SV.ms=[{k:'amp',v:need({k:'amp'})-1}];LOG.length=0;ev('amp');0`); await p.waitForTimeout(1800); assert.deepEqual((await p.E(`LOG.join(' ')`)).split(' ').filter(x => PERA.test(x)), ['tada']); assert.match(await p.E(`$('banner').textContent`), /MISYON TAPOS/);
+  assert.deepEqual(await heard(p, `${quiet}SV.best[pk()]=60;G.rec=false;G.t=59.99;tick(1/30);tick(1/30)`), ['tada']); assert.match(await p.E(`$('banner').textContent`), /RECORD/);
+  assert.deepEqual(await heard(p, `SV.rk=1;SV.ms=[{k:'lus',v:99}];finish('win')`), ['tada']); assert.match(await p.E(`$('ms').textContent`), /Bagong ranggo/); assert.deepEqual(p.errors, []); await p.close();
+});
+test('the endings: ka-ching only for the pork and for the debt, none when the alarm of the Barangay rings', async () => {
+  for (const [cr, n, end] of [[0, 0, 16], [1, 1, 17], [2, 0, 18], [3, 0, 18], [4, 1, 67]]) { const p = await game(cr); await p.E(`G.t=LV.n;LOG.length=0;wakas();while(mode=='wakas'&&G.ct<${end})tick(1/20);0`); const l = (await p.E(`LOG.join(' ')`)).split(' ').filter(x => /^kwarta/.test(x)); assert.equal(l.length, n, 'place ' + (cr + 1)); assert.deepEqual(p.errors, []); await p.close() }
+});
+test('an ampao is real money: ka-ching; nothing in any place is a coin, and the old coin sound is gone', async () => {
+  const p = await game(1); const l = await heard(p, `${quiet}for(const i of items)sc.remove(i.m);items=[];G.ampI=spawn('ampao',P.x,P.z,.9);G.ampT=9;for(let i=0;i<4&&G.ampI;i++)tick(1/30)`); assert.deepEqual(l, ['kwarta']); assert.match(await p.E(`$('banner').textContent`), /AMPAO/);
+  assert.equal(await p.E(`'barya' in CLP`), false); assert.deepEqual(await p.E(`(()=>{const o=new Set();for(let k=0;k<5;k++){cr=k;setLv(1);world();for(let i=0;i<12;i++){reset();mode='play';ayuda();for(const q of items)o.add(q.k)}}return[...o].sort()})()`), ['kendi', 'saging', 'sopdrinks', 'tsinelas']); assert.deepEqual(p.errors, []); await p.close();
+});
+test('without the sound file: the simple tones take over and nothing breaks', async () => {
+  const z = await serve({ broken: f => f == '/snd/tunog.mp3' }), p = await game(1, { url: z.url, sounds: false }); await p.E(`S.ding();S.tada();S.coin();S.cash();praise('NADULAS!');praise('X','ding');0`); assert.deepEqual(p.errors, []); await p.close(); z.close();
 });
