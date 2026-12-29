@@ -12,7 +12,7 @@ const ready = p => E(p, 'vLoad()').then(() => until(p, '!!VD'));
 test('the pack: every entry is a whole mp3, in order, with a sane length', () => {
   const { m, size, b, at } = pack(); let o = 0;
   for (const k in m) { const [a, l, d] = m[k]; assert.equal(a, o, k); o += l; assert.equal(b[at + a], 0xff, k); assert.ok((b[at + a + 1] & 0xe0) == 0xe0, k); assert.ok(d > .5 && d < 9, k + ' ' + d); assert.ok(l > d * 4000 && l < d * 7500 + 2500, k + ' size') }
-  assert.equal(o, size); assert.ok(Object.keys(m).length >= 132);
+  assert.equal(o, size); assert.ok(Object.keys(m).length >= 255);
 });
 
 test('the pack: every line in it is still a line of the game, and every person who speaks has one', async () => {
@@ -143,4 +143,16 @@ test('the sigh of relief that closes the endings has its voice, in both spelling
   const p = await page(); await ready(p); await E(p, 'go()');
   for (const t of ['Hay, salamat! Hindi ako nakita ni Aling Maria!', 'Hay, salamat… hindi ako nakita ni Aling Maria!']) { await E(p, `vOff();say('Ikaw',${JSON.stringify(t)})`); await until(p, '!!VN'); assert.equal(await E(p, 'VN.k'), 'Ikaw|Hay, salamat… hindi ako nakita ni Aling Maria!') }
   assert.equal(await E(p, "vMay('Ikaw',TAPOS)"), true); await p.context().close();
+});
+
+test('nothing is left without a voice: her lines in every place, the greetings and the story', async () => {
+  const p = await page(); await ready(p);
+  const r = await E(p, `(()=>{const no=[];let n=0;const c=(w,t)=>{n++;if(!vMay(w,t))no.push(w+'|'+t)};
+    for(const k in LN)for(const g in LN[k]){const v=LN[k][g];if(Array.isArray(v))for(const t of v)c(g=='ex'?'Ikaw':'Aling Maria',t);else for(const h in v)for(const t of [].concat(v[h]))c(h=='ex'?'Ikaw':'Aling Maria',t)}
+    const W={lola:'Lola Ising',ninong:'Ninong Ed',jun:'Jun',berto:'Mang Berto',marites:'Marites'};for(const k in KUM)for(const w in KUM[k])if(W[w])for(const t of [].concat(KUM[k][w]))c(W[w],t);
+    for(let k=0;k<5;k++){cr=k;world();reset();for(const [w,t] of N.story)c(w,t)}return{no,n}})()`);
+  assert.deepEqual(r.no, []); assert.ok(r.n > 90, 'looked at ' + r.n);
+  // so every place keeps to its own lines: nothing borrowed
+  assert.ok(await E(p, `[0,1,2,3,4].every(c=>['look','hoy','run'].every(g=>{for(let i=0;i<150;i++)if(!LN[c][g].includes(bunot(LN[c][g],g)))return false;return true}))`));
+  await p.context().close();
 });
