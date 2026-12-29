@@ -81,6 +81,11 @@ test('sayawan: the budots plays only while she dances, stops when Aling Nenang c
   const o = await run(4, `end_();const at_=t=>{upto(t);return[!!CC.loud,!!CC.bud,chaseMix,!!(NE&&NE.visible)]};return[8,15.5,17,36,39.5,41,50,54,64].map(at_)`);
   assert.deepEqual(o, [[true, false, 0, false], [false, false, 0, false], [true, true, 0, false], [true, true, 0, false], [true, true, 0, true], [false, false, 0, true], [false, false, 0, true], [false, false, 1, true], [false, false, 1, true]]);
 });
+test('sayawan: when the music stops it is really quiet; the other places keep their own sounds', async () => {
+  const q = await still(await open(b, s.url, { width: 740, height: 360, tb: 5 })), out = [];
+  for (const [r, t] of [[4, 46], [0, 6]]) { await run(r, `mus=.8;audio();end_();upto(${t})`, q); for (let i = 0; i < 20; i++) { await q.evaluate(() => __e('music()')); await q.waitForTimeout(100) } out.push(await q.evaluate(() => __e('[gAm.gain.value,gPa.gain.value,gCh.gain.value]'))) }
+  assert.ok(Math.max(...out[0]) < .03, JSON.stringify(out)); assert.ok(out[1][0] > .4, JSON.stringify(out)); await q.context().close();
+});
 test('sayawan: she starts out angry, smiles only after a while, and Aling Nenang chases her out of the gate', async () => {
   const o = await run(4, `end_();const f=()=>nm.fx.mouF.scale.y;upto(18);const a=f();upto(25);const b=f();upto(43);const c=f();let near=9,far=0;upto(63.5,()=>{if(G.ct>54){const d=hyp(A.x-NE.position.x,A.z-NE.position.z);near=Math.min(near,d);far=Math.max(far,d)}});const z=A.z;upto(65.5);return{a,b,c,near,far,z,wt:$('wt').hidden,txt:$('wt').textContent}`);
   assert.deepEqual([o.a, o.b, o.c], [1, -1, 1]); assert.ok(o.near > .9 && o.far < 3.4, JSON.stringify(o)); assert.ok(o.z > 15); assert.equal(o.wt, false); assert.equal(o.txt, 'Lahat may utang.Wakas!');

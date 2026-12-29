@@ -701,7 +701,7 @@ function party(t0){const on=!!CC&&court()&&CC.loud&&['play','talk','sing','caugh
   const bt=CC.bt,B=60/(CC.bud?138:128);if(pst>bt*4+9||pst<bt*4-1)pst=Math.ceil(bt*4);while(pst/4<bt+.32){const t=t0+Math.max(.004,(pst/4-bt)*B),i=pst%16,b=(pst>>4)%4,ro=[45,45,41,43][b],m=(b<2?PML:PM2)[i];
     if(CC.bud){budots(pst,i,t);pst++;continue}if(i%4==0)tone(150,t,.26,.85,'sine',46,gPa);if(i%8==4)hiss(t,.15,.5,1800,.7,'bandpass',gPa);hiss(t,i%4==2?.06:.03,i%4==2?.26:.1,7500,1,'highpass',gPa);if(i%4)tone(mf(i%4==3?ro+12:ro),t,.11,.3,'sawtooth',null,gPa);
     if(chaseMix>.05){const n=[0,12,1,12][i%4];tone(mf(ro+12+n),t,.1,.13,'square',null,gPa);if(i>=12)hiss(t,.06,.3,900,1,'bandpass',gPa)}else if(m)tone(mf(m),t,.17,.13,'square',null,gPa);if(i%6==0)for(const k of[0,ro==45?3:4,7])tone(mf(ro+12+k),t,.2,.045,'sawtooth',null,gPa);pst++}return true}
-function music(){if(!AC)return;const t0=now();if(nextT<t0)nextT=t0+.03;gCh.gain.setTargetAtTime(chaseMix*mus*1.2,t0,.12);gAm.gain.setTargetAtTime(.62*mus*(1-chaseMix*.7),t0,.3);const s16=60/(G&&G.sagad?212:184)/4,ps=party(t0);
+function music(){if(!AC)return;const t0=now();if(nextT<t0)nextT=t0+.03;gCh.gain.setTargetAtTime(chaseMix*mus*1.2,t0,.12);gAm.gain.setTargetAtTime((mode=='wakas'&&cr==4?.02:.62)*mus*(1-chaseMix*.7),t0,.3);const s16=60/(G&&G.sagad?212:184)/4,ps=party(t0);
   while(nextT<t0+.14){const i=step%32,t=nextT;if(ps){}else if(chaseMix>.05){
       if(i%4==0)tone(150,t,.16,.75,'sine',42,gCh);if(i%8==4){hiss(t,.13,.45,1900,.7,'bandpass',gCh)}if(i%2==0)hiss(t,.03,.16,8000,1,'highpass',gCh);if(i>=28)hiss(t,.07,.4,900,1,'bandpass',gCh);
       const n=[0,0,12,0,1,0,12,0,0,0,12,0,6,5,3,1][i%16]+(i>=16?3:0);tone(55*2**(n/12),t,s16*.95,.26,'sawtooth',null,gCh);
