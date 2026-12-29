@@ -78,7 +78,7 @@ run()})();
 <style>
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:18px max(24px,env(safe-area-inset-right)) 18px max(24px,env(safe-area-inset-left));background:linear-gradient(#0b1524b8,#0b152400 38%,#0b152400 58%,#0b1524e0)}
 #tt,#bt{display:flex;justify-content:space-between;gap:16px}#tt{align-items:flex-start}#bt{align-items:stretch}
-#title h1{font-size:46px;text-shadow:0 3px 0 #8c1523,0 6px 18px #000a}#nd{margin:7px 0 0;font-size:16px;line-height:1.3;text-shadow:0 1px 5px #000}#best{color:var(--gold);font-weight:700}
+#title h1{font-size:46px;text-shadow:0 3px 0 #8c1523,0 6px 18px #000a}#nd{margin:7px 0 0;font-size:16px;line-height:1.3;text-shadow:0 1px 5px #000}#krd{margin:5px 0 0;font-size:12px;line-height:1.2;color:#fffc;text-shadow:0 1px 4px #000}#best{color:var(--gold);font-weight:700}
 #ibs{display:flex;gap:10px;flex:none}.ib{width:46px;height:46px;border-radius:50%;background:#0b1524a6;border:2px solid #ffedc255;color:var(--cream);display:grid;place-items:center;padding:0;position:relative}.ib svg{width:24px;height:24px}.ib span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ib:active{background:#fff4}
 #title #start{flex:none;min-width:148px;min-height:60px;padding:10px 24px;font:400 20px/1 "Bowlby One",Impact,sans-serif;border-radius:14px;margin-bottom:4px}
 #nm{display:block;width:100%;height:44px;border-radius:10px;border:2px solid #ffedc277;background:#0b1524c9;color:#fff;font:700 16px/1 "Barlow Semi Condensed",system-ui;padding:0 12px;-webkit-user-select:text;user-select:text;touch-action:auto}#nm::placeholder{color:#ffedc299}
@@ -110,7 +110,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px
 
 </style>
 <section id="title">
-  <div id="tt"><div><h1>Mars, Ano Na?</h1><p id="nd"></p></div><div id="ibs"><button class="ib" id="scoreb">Mga score</button><button class="ib" id="gear">Settings</button></div></div>
+  <div id="tt"><div><h1>Mars, Ano Na?</h1><p id="nd"></p><p id="krd">Mga boses: ElevenLabs</p></div><div id="ibs"><button class="ib" id="scoreb">Mga score</button><button class="ib" id="gear">Settings</button></div></div>
   <div id="bt"><div id="rds" role="group" aria-label="Piliin ang round"></div><button class="cta" id="start" disabled>Naglo-load…</button></div>
 </section>
 
@@ -744,7 +744,7 @@ const trPos=n=>{const k=TRK[n];return(k.off+Math.max(0,now()-k.at))%TLEN(n)};
 function trOff(n){const k=TRK[n];if(k){try{k.q.stop()}catch(e){}k.g.disconnect();delete TRK[n]}}
 const trV=(n,v,t=.25)=>{if(TRK[n])TRK[n].g.gain.setTargetAtTime(v*mus,now(),t)};
 /* the music follows the hunt: the hiding music (each place starts at another part of the song), a "kaba" layer that grows as she comes nearer, and the chase */
-function musika(ps){const w=SNG[cr],hide='tago',sg_=w?'awit_'+w:'';need_('tunog');const air=cr<4?'hangin'+cr:'',a=need_(hide),k=need_('kaba'),h=need_('habol');if(sg_)need_(sg_);const wa=air&&need_(air);
+function musika(ps){const w=SNG[cr],hide='tago',sg_=w?'awit_'+w:'';need_('tunog');vLoad();if(trBus)trBus.gain.setTargetAtTime(VN?.42:1,now(),VN?.06:.3);const air=cr<4?'hangin'+cr:'',a=need_(hide),k=need_('kaba'),h=need_('habol');if(sg_)need_(sg_);const wa=air&&need_(air);
   for(const n in BUF)if(/^(tago|awit|hangin)/.test(n)&&n!=hide&&n!=sg_&&n!=air&&BUF[n]!=-1){trOff(n);delete BUF[n]}if(cr!=4&&BUF.budots!=-1)delete BUF.budots;if(TRK.budots&&!(CC&&CC.bud&&CC.loud&&mode=='wakas'))trOff('budots');
   if(a&&(!TRK[hide]||TRK[hide].cr!=cr)){trOn(hide,1,cr*32*60/136);trOff('kaba')}if(k&&TRK[hide]&&!TRK.kaba)trOn('kaba',1,trPos(hide));if(wa&&!TRK[air])trOn(air,1);
   const play=mode=='play',ch=chaseMix>.05,d=play&&!G.intro&&P&&A?nd():99,t0=now(),vk=play&&G.fireOn>0&&t0<awT,box=play&&cr==0&&!ps?Math.max(0,1-hyp(P.x+4.7,P.z+10.9)/15)**1.5:0;
@@ -772,7 +772,23 @@ const hingal=()=>{hngT=2.9;hngN=0;return clip('hingal',HNGA)};
 const kubli=o=>o&&o.t=='bed'?clip('dapa',.85):o&&['ride','crowd','sayaw','puno'].includes(o.t)?clip('pulot',.8):clip('aparador',.8);
 // every person has one voice (pitch) and one name colour, in every place
 const VO={'Aling Maria':.95,'Aling Nenang':.75,'Lola Ising':1.2,'Ninong Ed':.8,'Mang Berto':.7,Jun:1,Marites:1.35,Buboy:1.8,DJ:.85,Tindera:1.25,Mamimili:1.3,'Boses sa loob':.9,'Misis ni Berto':1.4,Ikaw:1.1},
- CO_={'Aling Maria':'#ffd84d','Aling Nenang':'#8fe08a','Lola Ising':'#dcb8f5','Ninong Ed':'#ff9d8a','Mang Berto':'#ffb56b',Jun:'#6fe0b4',Marites:'#ff9ccb',Buboy:'#6fd0ff',DJ:'#c8a5ff',Ikaw:'#ffffff'},vo=(who,s,rate=1.15,v=1)=>{if(VO[who])speak(s,VO[who],rate,v)};
+ CO_={'Aling Maria':'#ffd84d','Aling Nenang':'#8fe08a','Lola Ising':'#dcb8f5','Ninong Ed':'#ff9d8a','Mang Berto':'#ffb56b',Jun:'#6fe0b4',Marites:'#ff9ccb',Buboy:'#6fd0ff',DJ:'#c8a5ff',Ikaw:'#ffffff'},vo=(who,s,rate=1.15,v=1)=>{if(!bigkas(who,s,v)&&VO[who])speak(s,VO[who],rate,v)};
+/* ---------- recorded voices: snd/boses.bin holds one small mp3 for every line, made with ElevenLabs, one fixed voice per person ----------
+   [4 bytes: length of the list][the list: "Name|line" -> place, size, seconds][all the mp3s]. A line is unpacked only when it is needed.
+   A line without a recording yet is subtitles only. The phone's own voice speaks only when the file could not be downloaded. */
+let VD=null,VS=0,VC=new Map,VN=null,VT=0,VQ=null;
+const VALT={'Lola Ising':[/^Naku, na/,'Naku, nandiyan lang siya! Mag-ingat ka, apo, galit na galit!'],'Ninong Ed':[/^Nakita ko, na/,'Nakita ko siya! Bilisan mo!'],Jun:[/^Pre, na/,"Pre, ayun siya! Pati ako tinataguan ko 'yan."],'Mang Berto':[/^Ayun, na/,'Ayun siya! Dahan-dahan ka lang.'],Marites:[/^Ay, na.*!.*ALING/,'Ay, nakita ko siya! Teka… ALING MARIA! ANDITO SIYA!']};
+/* the name in the list for a line: her shout of your full name is "MARS!", and "she is near the well" has one recording per neighbour */
+const vKey=(who,s)=>{const f=FULL();if(who=='Aling Maria'&&s.startsWith(f+'!'))s='MARS'+s.slice(f.length);const k=(who||'Tagapagsalaysay')+'|'+s,a=VALT[who];return VD&&!VD.m[k]&&a&&a[0].test(s)?who+'|'+a[1]:k},vMay=(who,s)=>!!VD&&!!VD.m[vKey(who,s)],vLen=(who,s)=>vMay(who,s)?VD.m[vKey(who,s)][2]:0;
+function vLoad(){if(VD||VS==1||VS<0&&now()<-VS)return;VS=1;fetch('snd/boses.bin').then(r=>{if(!r.ok)throw new Error('boses');return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true);VD={b,at:4+n,m:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)))};VS=2;const q=VQ;VQ=null;if(q&&q.t==VT&&now()-q.at<2)bigkas(q.who,q.s,q.v)}).catch(()=>{VS=-(now()+15);VQ=null})}
+function vOff(){VT++;VQ=null;const k=VN;VN=null;if(k){k.q.onended=null;k.g.gain.setTargetAtTime(0,now(),.015);try{k.q.stop(now()+.08)}catch(e){}}}
+/* true: the recorded voice takes care of this line (even when it only waits for the file, or has no recording yet) */
+function bigkas(who,s,v=1){if(!AC)return false;if(!VD){vLoad();if(VS<0)return false;vOff();VQ={who,s,v,t:VT,at:now()};return true}
+  const k=vKey(who,s),e=VD.m[k];if(!e){if(VO[who])vOff();return true}vOff();const t=VT,go=d=>{if(t!=VT)return;const q=AC.createBufferSource(),g=AC.createGain();q.buffer=d;g.gain.value=clamp(v,0,1);q.connect(g).connect(mast);const me=VN={q,g,k,at:now(),d:e[2]};q.onended=()=>{if(VN==me)VN=null};q.start();if(G&&G.sub>0&&$('sub').textContent.endsWith(s))G.sub=Math.max(G.sub,e[2]+.25)};
+  if(VC.has(k))go(VC.get(k));else AC.decodeAudioData(VD.b.slice(VD.at+e[0],VD.at+e[0]+e[1]),d=>{if(VC.size>40)VC.delete(VC.keys().next().value);VC.set(k,d);go(d)},()=>{});return true}
+/* pick a line for her: one that has a recording if there is any. A list with few recordings borrows the everyday lines */
+const VGEN={look:['Mars, ano na?','Mars? Nasaan ka?',"'Wag ka nang magtago!"],hoy:['MARS! ANO NA?!','Ayan ka! Yung utang mo!','Huli ka ngayon, Mars!'],run:['Mars! Bumalik ka rito!','Kahit ₱20 muna, Mars!','Sabi mo bukas! Bukas na ngayon!']},
+  bunot=(a,g)=>{if(!VD)return pick(a);const h=a.filter(x=>vMay('Aling Maria',x));return pick(h.length==a.length||h.length>2||!g?(h.length?h:a):[...new Set([...h,...VGEN[g].filter(x=>vMay('Aling Maria',x))])].concat(h.length?[]:a.slice(0,1)))};
 let inPic=null;   // the people and things in the story picture
 let voice,vTried=0;
 function findVoice(){try{const v=speechSynthesis.getVoices();const by=r=>v.find(x=>r.test(x.lang));voice=by(/^(fil|tl)/i)||by(/^id/i)||by(/^ms/i)||by(/^es/i)||null}catch(e){}}
@@ -861,7 +877,7 @@ function goal(){if(G.ampI)return`Ampao! ${Math.ceil(G.ampT)} segundo na lang`;if
 function hudAll(){$('goal').textContent=goal();$('lives').textContent=`${peso(owe())} · Palusot ×${G.pal}`;itemUI()}
 
 /* noise: fireworks cover it */
-function noise(x,z,r,f){if(!f&&G.fireOn>0||A.st=='chase'||G.full)return false;if(hyp(A.x-x,A.z-z)>r)return false;A.st='look';A.list=[[x,z],...near(x,z,1)];A.path=[];A.re=0;A.wait=0;A.sp=1;if(G.an<=0){G.an=5;anger(5)}if(A.say<4){nena(pick(["Sino 'yan?!",'May narinig ako!','Ikaw ba \'yan?']));A.say=6}return true}
+function noise(x,z,r,f){if(!f&&G.fireOn>0||A.st=='chase'||G.full)return false;if(hyp(A.x-x,A.z-z)>r)return false;A.st='look';A.list=[[x,z],...near(x,z,1)];A.path=[];A.re=0;A.wait=0;A.sp=1;if(G.an<=0){G.an=5;anger(5)}if(A.say<4){nena(bunot(["Sino 'yan?!",'May narinig ako!','Ikaw ba \'yan?']));A.say=6}return true}
 const ins=(x,z)=>houses.some(h=>Math.abs(x-h.cx)<4.6&&Math.abs(z-h.cz)<4.1),hk=()=>AH[G.al]*N.hear*(wet(P.x,P.z)?1.5:1);
 function hear(run){if(G.pin&&!run||A.hc>0||A.stun>0||G.intro)return;const d=nd(),rad=(run?HR.r:HR.w)*hk()*(sees(A.x,A.z,P.x,P.z)?1:.75);if(!rad||d>rad)return;const was=A.st,j=d*.3;
   if(noise(P.x+(R()-.5)*j,P.z+(R()-.5)*j,rad+j)){A.hc=1.1;if(was=='roam'){banner('NARINIG KA!',1.1,'#ffb36b');buzz(30);if(!G.heard){G.heard=1;say('','Marahan lang ang tulak sa joystick para tahimik ang yapak.',3.5)}}}}
@@ -920,7 +936,7 @@ function paraTick(dt,t){const w=PY,v=G.sagad?4.4:2.1;G.ps+=v*dt;if(w.rope.visibl
   w.men.forEach((m,i)=>{const[x,z,a,b]=w.way(G.ps+2+m.v),p=[x-b*m.u,z+a*m.u],o=[...p];from(P.x,P.z,1.05,p);from(A.x,A.z,1.15,p);if(N.boy)from(BO.x,BO.z,.8,p);if(N.mar)from(npcs[4].x,npcs[4].z,.9,p);m.dx=lerp(m.dx,p[0]-o[0],Math.min(1,dt*7));m.dz=lerp(m.dz,p[1]-o[1],Math.min(1,dt*7));const h=t*(G.sagad?15:7.5)+i*1.9;m.m.position.set(o[0]+m.dx,Math.abs(Math.sin(h))*.07,o[1]+m.dz);m.m.rotation.set(0,Math.atan2(a,b),Math.sin(h)*.09)});
   let e=9;if(!hidden)for(let q=-2.2;q<2.3;q+=.2){const p=w.way(G.ps+2+q);e=Math.min(e,hyp(p[0]-P.x,p[1]-P.z))}const c=w.way(G.ps+2),d=hyp(c[0]-P.x,c[1]-P.z),in_=e<(G.pin?1.4:1.05);G.po=in_?0:(G.po||0)+dt;const on=(in_||G.pin&&G.po<.35)&&!P.run&&!G.sagad&&mode=='play';
   if(on!=!!G.pin&&!hidden){G.pin=on;$('hide').className=on?'para':'';$('hide').style.opacity=on?1:0;if(on&&!G.ph_){G.ph_=1;say('','Hindi ka niya mapapansin dito. Huwag tumakbo!',2.8)}else if(!on&&!G.sagad&&nd()<14)say('','Lumabas ka sa parada!',1.4)}if(hidden)G.pin=false;
-  if(G.pin&&A.st!='chase'&&A.say<0&&nd()<6){A.say=9;nena(pick(['Parang may kilala ako riyan, ah…','Ang cute ng mga maskot! Pero nasaan si Mars?','Anim lang ba talaga sila?']))}
+  if(G.pin&&A.st!='chase'&&A.say<0&&nd()<6){A.say=9;nena(bunot(['Parang may kilala ako riyan, ah…','Ang cute ng mga maskot! Pero nasaan si Mars?','Anim lang ba talaga sila?']))}
   if((G.pt-=dt)<0){G.pt=G.sagad?.19:.3;const n=G.pn=(G.pn||0)+1,g=clamp(1-d/30,.06,1);S.para(n,g)}}
 // inside the horror house it is dark: with your light off she has to come close to see you
 const dark=()=>{const h=perya()&&inH();return!!h&&!!h.dark};
@@ -930,12 +946,12 @@ function bedTick(dt){G.bd=Math.max(0,(G.bd||0)-dt);if(abed()&&inp.breath&&P.brea
   if(!abed()||A.st=='chase'||A.saw||G.sagad||G.full){G.bc=null;return}
   if(!q){if(G.bd>0||A.first||G.intro||A.stun>0||A.su||G.toot||nd()>4.2||!sees(A.x,A.z,hidden.ox,hidden.oz))return;const L=[[hidden.ox,hidden.oz]];G.bc={ph:0,t:5,L};A.st='look';A.list=L;A.sp=1;A.path=[];A.re=0;A.wait=0;return}
   if(q.L!==A.list||A.stun>0||(q.t-=dt)<0&&!q.ph){G.bc=null;G.bd=4;return}   // something else called her
-  if(!q.ph){if(hyp(A.x-hidden.ox,A.z-hidden.oz)<.85){q.ph=1;q.t=CHK;A.say=6;nena(pick(['Parang kilala ko ang sumasayaw na ito…','Sino\'ng nasa gitna?','Bakit hindi sumasayaw ang isang \'to…?']));S.heart(.7);buzz(30)}return}
+  if(!q.ph){if(hyp(A.x-hidden.ox,A.z-hidden.oz)<.85){q.ph=1;q.t=CHK;A.say=6;nena(bunot(['Parang kilala ko ang sumasayaw na ito…','Sino\'ng nasa gitna?','Bakit hindi sumasayaw ang isang \'to…?']));S.heart(.7);buzz(30)}return}
   A.wait=.5;A.yaw+=(((Math.atan2(hidden.x-A.x,hidden.z-A.z)-A.yaw+PI*3)%(PI*2)+PI*2)%(PI*2)-PI)*Math.min(1,dt*7);
-  if(q.t<0){G.bc=null;G.bd=14;A.list=[farP()];A.path=[];A.re=0;A.wait=0;A.say=5;nena(pick(['Ay, hindi. Ang galing sumayaw!','Hindi si Mars ito. Sige, sayaw lang!','Parehong kaliwa ang paa ni Mars. Hindi siya \'to.']))}}
+  if(q.t<0){G.bc=null;G.bd=14;A.list=[farP()];A.path=[];A.re=0;A.wait=0;A.say=5;nena(bunot(['Ay, hindi. Ang galing sumayaw!','Hindi si Mars ito. Sige, sayaw lang!','Parehong kaliwa ang paa ni Mars. Hindi siya \'to.']))}}
 // the school bell: she runs to it, and forgets you for a moment. Then it needs a rest
 const RING=40;function ring(){const q=at_.bell;if(G.bl>0)return say('',`Hindi pa puwede. ${Math.ceil(G.bl)} segundo pa.`,1.8);G.bl=RING;G.bh=1;S.bell();buzz([30,60,30]);banner('TING! TING! TING!',1.5,'#ffd84d');
-  if(G.toot){G.toot=null;shoe.visible=false}A.su=null;G.sn=Math.max(G.sn,10);A.st='look';A.saw=false;A.see=0;A.lost=9;A.run=0;A.dis=3;A.sp=1;A.list=[[q.x,q.z],...near(q.x,q.z,1)];A.path=[];A.re=0;A.wait=0;setFace('calm');nena(pick(["Sino'ng nagkalembang?!",'Recess na ba?!',"Hoy! Sino 'yan sa may bell?!"]),2.4);A.say=5}
+  if(G.toot){G.toot=null;shoe.visible=false}A.su=null;G.sn=Math.max(G.sn,10);A.st='look';A.saw=false;A.see=0;A.lost=9;A.run=0;A.dis=3;A.sp=1;A.list=[[q.x,q.z],...near(q.x,q.z,1)];A.path=[];A.re=0;A.wait=0;setFace('calm');nena(bunot(["Sino'ng nagkalembang?!",'Recess na ba?!',"Hoy! Sino 'yan sa may bell?!"]),2.4);A.say=5}
 function knockDone(h){h.knocks++;const v=(w,s)=>say(w,s,2.6);
   if(h.id==5&&h.knocks==1)return v('Boses sa loob','Wala si Jun dito!');if(h.id==3&&h.knocks==1)return v('Misis ni Berto','Bawal! Baka madamay kami!');h.locked=false;v(h.name,h.id==5?'Ay, ikaw pala. Pasok, bilis!':'Pasok ka, bilis!')}
 const uiHide=()=>{$('hide').className=hidden?hidden.t+' '+(hidden.c||''):'';$('hide').style.opacity=hidden?1:0;{const z=!!hidden&&hidden.t=='sayaw',b=$('breath');if(z!=!!b.z){b.z=z;b.toggleAttribute('data-d',z);b.firstElementChild.outerHTML=IC[z?'sayaw':'breath'];b.setAttribute('aria-label',z?'Sumayaw, hawakan':'Pigilin ang hininga, hawakan')}}if(G)G.pin=false;$('breath').hidden=!hidden||riding();$('pad').className=hidden?'hid':'';for(const b of['run','use','swap','lamp','back'])$(b).hidden=!!hidden;$('dot').hidden=!!hidden;inp.breath=inp.back=false;inp.peek=0;inp.bk=null;inp.run=false;$('run').classList.remove('on');$('breath').classList.remove('on')};
@@ -1050,7 +1066,7 @@ function iwas(){const z=G.dz;if(mode!='play'||!z||hidden)return false;const{u,s:
   let q=Math.abs(w)>.25?w>0?a:b:a.r>=b.r?a:b;if(q.r<.9)q=q==a?b:a;G.dz=null;G.iw++;P.ds={t:.27,x:q.l[0],z:q.l[1]};A.lg={t:.3,x:u[0],z:u[1]};if(!calm)P.roll-=Math.sign(q.l[0]*c-q.l[1]*s)*.16;clip('iwas',.95)||hiss(now(),.25,.4,1400,.6);buzz(35);banner('IWAS!',1.1,'#ffd84d');iwUI();return true}
 function dash(dt){const q=P.ds;if(!q)return;const e=Math.min(dt,q.t);q.t-=dt;for(let i=0;i<4;i++){const ox=P.x,oz=P.z;P.x+=q.x*6.4*e/4;P.z+=q.z*6.4*e/4;push3();if(stuckIn(ox,oz)){P.x=ox;P.z=oz}}if(q.t<=0)P.ds=null}
 // she grabs, misses and falls on her back
-function lunge(dt){const q=A.lg,x=A.x+q.x*9*dt,z=A.z+q.z*9*dt;q.t-=dt;if(clearLine(A.x,A.z,x,z)){A.x=x;A.z=z}A.yaw=Math.atan2(q.x,q.z);A.v=6;if(q.t<=0){A.lg=null;stun('slip',G.sagad?1.3:2.2);S.slip();buzz(60);nena(pick(['AY! Nasaan na?!','Ang dulas mo, Mars!','ARAAAY!']),2.2);A.say=3;anger(8)}}
+function lunge(dt){const q=A.lg,x=A.x+q.x*9*dt,z=A.z+q.z*9*dt;q.t-=dt;if(clearLine(A.x,A.z,x,z)){A.x=x;A.z=z}A.yaw=Math.atan2(q.x,q.z);A.v=6;if(q.t<=0){A.lg=null;stun('slip',G.sagad?1.3:2.2);S.slip();buzz(60);nena(bunot(['AY! Nasaan na?!','Ang dulas mo, Mars!','ARAAAY!']),2.2);A.say=3;anger(8)}}
 // time slows while the ring closes; the ring itself runs on real time
 function slow(dt){if(mode!='play')return dt;const z=G.dz;if(z){if(hidden||A.stun>0||A.st!='chase')G.dz=null;else if(nd()>2.6){G.dz=null;A.dg=0}else if((z.t-=dt)<=0)G.dz=null;else return dt*.3}return A.lg?dt*.55:dt}
 function iwUI(){const z=mode=='play'&&G.dz,b=$('iw');if(b.hidden==!!z){b.hidden=!z;b.classList.toggle('l',82+ctV('stick')[0]>=SW/ui/2);$('hud').classList.toggle('dz',!!z)}if(z)b.style.setProperty('--r',(1+.6*z.t/z.w).toFixed(3))}
@@ -1067,8 +1083,8 @@ function supr(dt){const q=A.su,d=nd();
   if(A.st=='chase'||q.L!==A.list||(q.t-=dt)<0&&!q.ph)return suEnd();   // you were seen, or something else called her
   A.say=Math.max(A.say,1.5);
   const look=(x,z)=>{A.wait=.5;A.yaw+=(((Math.atan2(x-A.x,z-A.z)-A.yaw+PI*3)%(PI*2)+PI*2)%(PI*2)-PI)*Math.min(1,dt*7)};
-  if(q.k=='silip'){if(!hidden)return suEnd();if(!q.ph){if(hyp(A.x-hidden.ox,A.z-hidden.oz)<.85){q.ph=1;q.w=2.4+G.al*.2;S.heart(.7)}return}look(hidden.x,hidden.z);{const k=Math.min(1,dt*3);A.x=lerp(A.x,q.s[0],k);A.z=lerp(A.z,q.s[1],k)}/* a step back, so her whole face looks in */if((q.w-=dt)<0)suEnd(pick(['Hmm… akala ko nandito.','Wala rin dito…','Daga lang siguro.']),farP())}
-  else if(q.k=='abang'){if(!q.ph){if(hyp(A.x-q.o[0],A.z-q.o[1])<.85){q.ph=1;q.w=6+R()*3}return}look(q.o[2].x,q.o[2].z);if((q.w-=dt)<0)suEnd(pick(['Lalabas ka rin, Mars…','Babalik ako!']),farP())}
+  if(q.k=='silip'){if(!hidden)return suEnd();if(!q.ph){if(hyp(A.x-hidden.ox,A.z-hidden.oz)<.85){q.ph=1;q.w=2.4+G.al*.2;S.heart(.7)}return}look(hidden.x,hidden.z);{const k=Math.min(1,dt*3);A.x=lerp(A.x,q.s[0],k);A.z=lerp(A.z,q.s[1],k)}/* a step back, so her whole face looks in */if((q.w-=dt)<0)suEnd(bunot(['Hmm… akala ko nandito.','Wala rin dito…','Daga lang siguro.']),farP())}
+  else if(q.k=='abang'){if(!q.ph){if(hyp(A.x-q.o[0],A.z-q.o[1])<.85){q.ph=1;q.w=6+R()*3}return}look(q.o[2].x,q.o[2].z);if((q.w-=dt)<0)suEnd(bunot(['Lalabas ka rin, Mars…','Babalik ako!']),farP())}
   else if(!q.ph){if(hidden)return suEnd();A.wait=.5;if((q.w-=dt)<0&&d>9&&!sees(A.x,A.z,P.x,P.z)){const c=[...POINTS,...houses.map(outside).filter(Boolean)].filter(o=>{const e=hyp(o[0]-P.x,o[1]-P.z);return e>7.5&&e<13&&open_(o[0],o[1])&&!sees(o[0],o[1],P.x,P.z)});if(c.length){const o=pick(c);A.x=o[0];A.z=o[1];A.bx=null;q.ph=1;q.t=8;A.dis=.8;A.list=q.L=[[P.x,P.z]];A.path=[];A.re=0;A.wait=0}}}
   else if(!hidden&&d<15&&sees(A.x,A.z,P.x,P.z)){A.dis=.7;S.spot();clip('gulat',.8,null,1,.12);buzz([40,40,80]);banner('BULAGA!',1.2,'#ff4d5a');suEnd('Bulaga, Mars!');stun('react',.7);A.see=0;A.say=3}else if(q.t<0)suEnd()}
 
@@ -1087,17 +1103,17 @@ function nenaTick(dt){
     // open street: about 20 m with your light on (or street lights), 15 m in the dark; close by she notices you from any side but behind
     const R0=ch?30:(P.lamp||G.pow>0||N.kid||(G.fireOn>0&&flash>.2)?21:15.5)*LV.v*N.see*(G.bo>0||!P.lamp&&dark()?.6:1)*(P.bag&&!ch&&!G.sagad&&!G.full?.3:1);vis=(A.dis<=0||d<2.6||G.sagad)&&(d<1.8||(d<3.6&&da<2.1)||(d<R0&&da<(ch?2:1.12)))&&sees(A.x,A.z,P.x,P.z);if(G.pin&&(A.st!='chase'||d>6))vis=false}A.vis=vis;
   if(A.st!='chase'){A.see=clamp(A.see+(vis?dt*(d<4?3.4:d<8?1.9:d<13?1.15:.75)*HR.s*(1+UL()*.05):-dt*.6),0,1);
-    if(A.see>=1){A.st='chase';A.lost=0;A.re=0;A.run=0;A.lx=P.x;A.lz=P.z;G.chases++;if(!G.full)stun('react',lv==2?.6:.95);if(G.chases==1)G.tip=2.2;setFace('mad');if(!G.full){S.spot();clip('gulat',.8,null,1,.12);buzz([60,40,120]);banner('HOY!',1.1,'#ff4d5a');nena(pick(ln().hoy));anger(5)}else nena('Ayan ka pala!');A.say=5}}
-  else{if(G.sagad)A.saw=!!hidden;A.lost=vis||G.sagad?0:A.lost+dt;const up=riding()&&A.saw;if(up){A.lost=Math.min(A.lost,8);A.run=0;if(A.say<0){A.say=4.5;nena(pick(['Bumaba ka diyan, Mars!','Hihintayin kita rito!','Bababa ka rin! Bilog iyan!']))}}if(!vis&&trail(d))A.lost=Math.min(A.lost,.5);if(vis||A.lost<.6){A.lx=P.x;A.lz=P.z}
-    if(A.say<0&&vis){nena(pick(G.sagad?[FULL()+'!','YUNG UTANG MO!','HINDI KA MAKAKATAKAS!','NASA LISTAHAN KA!']:ln().run));A.say=4}
-    if(!A.saw&&A.lost>(hidden?1.2:2.6)&&hyp(A.x-A.lx,A.z-A.lz)<1.4||A.lost>9){A.st='look';A.see=.0;A.saw=false;A.list=near(A.lx,A.lz,LV.c+[0,0,1,2][G.al]+(keen()?2:0));buzz(40);G.esc=(G.esc||0)+1;A.path=[];A.re=0;A.wait=1;A.sp=1;setFace('calm');nena(pick(['Saan nagpunta \'yon?','Nandito ka lang, alam ko!','Hmm… magaling magtago.']));A.say=5;if(!G.full){G.lus++;anger(12);ev('lus');P.sta=1;P.wind=0;earn(0,null,`LUSOT ×${G.lus}!`,'ayos')}}}
+    if(A.see>=1){A.st='chase';A.lost=0;A.re=0;A.run=0;A.lx=P.x;A.lz=P.z;G.chases++;if(!G.full)stun('react',lv==2?.6:.95);if(G.chases==1)G.tip=2.2;setFace('mad');if(!G.full){S.spot();clip('gulat',.8,null,1,.12);buzz([60,40,120]);banner('HOY!',1.1,'#ff4d5a');nena(bunot(ln().hoy,'hoy'));anger(5)}else nena('Ayan ka pala!');A.say=5}}
+  else{if(G.sagad)A.saw=!!hidden;A.lost=vis||G.sagad?0:A.lost+dt;const up=riding()&&A.saw;if(up){A.lost=Math.min(A.lost,8);A.run=0;if(A.say<0){A.say=4.5;nena(bunot(['Bumaba ka diyan, Mars!','Hihintayin kita rito!','Bababa ka rin! Bilog iyan!']))}}if(!vis&&trail(d))A.lost=Math.min(A.lost,.5);if(vis||A.lost<.6){A.lx=P.x;A.lz=P.z}
+    if(A.say<0&&vis){nena(bunot(G.sagad?[FULL()+'!','YUNG UTANG MO!','HINDI KA MAKAKATAKAS!','NASA LISTAHAN KA!']:ln().run,G.sagad?'':'run'));A.say=4}
+    if(!A.saw&&A.lost>(hidden?1.2:2.6)&&hyp(A.x-A.lx,A.z-A.lz)<1.4||A.lost>9){A.st='look';A.see=.0;A.saw=false;A.list=near(A.lx,A.lz,LV.c+[0,0,1,2][G.al]+(keen()?2:0));buzz(40);G.esc=(G.esc||0)+1;A.path=[];A.re=0;A.wait=1;A.sp=1;setFace('calm');nena(bunot(['Saan nagpunta \'yon?','Nandito ka lang, alam ko!','Hmm… magaling magtago.']));A.say=5;if(!G.full){G.lus++;anger(12);ev('lus');P.sta=1;P.wind=0;earn(0,null,`LUSOT ×${G.lus}!`,'ayos')}}}
   supr(dt);if(A.stun>0)return;
   // goal
   let gx,gz,sp;if(A.st=='chase'){const o=A.saw&&hidden?riding()?PY.wait:[hidden.ox,hidden.oz]:[A.lx,A.lz];[gx,gz]=o;A.run+=dt;sp=4.4+Math.min(1,A.run/7)*1.15+prog*.4+A.mad;if(G.full)sp=3.6;if(G.sagad)sp=N.sv||5.1;if(A.run>12&&!G.full&&!G.sagad){A.run=3;stun('tired',2);nena('Hoo… sandali… hingal…')}}
   else{if(!A.list.length){A.st='roam';A.sp=0;if(A.first){A.first=false;G.intro=false;A.list=at_.start?at_.start.n.map(q=>[...q]):[[0,2],[0,-12]];say('','Umalis na siya. Lumipat ng taguan bago ka mainitan!',4);hudAll()}
       else{const c=[...POINTS,...houses.map(h=>[h.X(2.4),h.cz+1.2])];let o=pick(c);if(R()<.5+G.t/400){const n=c.filter(q=>{const e=hyp(q[0]-P.x,q[1]-P.z);return e<13&&e>3.5});if(n.length)o=pick(n)}if(keen()&&R()<(court()?lerp(.35,N.near,CC.n):N.near||.6)){const n=c.filter(q=>{const e=hyp(q[0]-P.x,q[1]-P.z);return e<9&&e>2});if(n.length)o=pick(n)}if(N.learn&&R()<.4){const h=hides.filter(q=>q.u>0&&hon(q)).sort((a,b)=>b.u-a.u)[0];if(h)o=[h.ox,h.oz]}A.list=[o]}A.re=0;A.path=[]}
     [gx,gz]=A.list[0];sp=A.st=='look'?(A.first?2.7:4):2.9+prog*.5;
-    if(A.say<0&&!hidden&&d<24){nena(A.first?N.hi:pick(ln().look));A.say=9+R()*6}}
+    if(A.say<0&&!hidden&&d<24){nena(A.first?N.hi:bunot(ln().look,'look'));A.say=9+R()*6}}
   sp*=LV.s*(1+UL()*.03);if(N.sp)sp=Math.min(sp*N.sp,Math.max(sp,7.3));if(!G.sagad&&!G.full)sp=Math.min(sp*AS[G.al],Math.max(sp,7.3));if(A.su)sp=A.su.k=='silip'&&hidden&&d<4.5?1.9:3.4;if(wet(A.x,A.z))sp*=.78;if(court())sp*=lerp(.88,1,CC.n);   // she minds her step on the wet floor
   if(A.wait>0&&A.st!='chase'){A.wait-=dt;A.yaw+=Math.sin(A.scan*1.9)*dt*1.9;A.v=0;if(A.wait<=0){A.list.shift();A.path=[];A.re=0}}
   else{A.re-=dt;if(A.re<=0||!A.path.length){A.path=path(A.x,A.z,gx,gz);A.re=A.st=='chase'?.3:1.2}
@@ -1108,7 +1124,7 @@ function nenaTick(dt){
   if(G.dz){const e=nd();if(e<1&&e>.01){const x=P.x+(A.x-P.x)/e,z=P.z+(A.z-P.z)/e;if(clearLine(A.x,A.z,x,z)){A.x=x;A.z=z}}}
   for(const q of G.baits)if(hyp(q.x-A.x,q.z-A.z)<.8){sc.remove(q.m);G.baits=G.baits.filter(o=>o!=q);snack();break}
   if(A.stun>0)return;
-  for(const q of G.peels)if(hyp(q.x-A.x,q.z-A.z)<.75){sc.remove(q.m);G.peels=G.peels.filter(o=>o!=q);stun('slip',G.sagad?1.5:3.4);S.slip();buzz(60);nena(pick(['AY! Ang likod ko!','Sinong nag-iwan niyan?!','ARAAAY!']),2.4);ev('slip');anger(8);earn(0,null,'NADULAS!');break}
+  for(const q of G.peels)if(hyp(q.x-A.x,q.z-A.z)<.75){sc.remove(q.m);G.peels=G.peels.filter(o=>o!=q);stun('slip',G.sagad?1.5:3.4);S.slip();buzz(60);nena(bunot(['AY! Ang likod ko!','Sinong nag-iwan niyan?!','ARAAAY!']),2.4);ev('slip');anger(8);earn(0,null,'NADULAS!');break}
   // steps
   A.step+=A.v*dt;if(A.step>.85){A.step=0;if(wet(A.x,A.z)){ripple(A.x,A.z,1.3);S.splash(clamp(.4-d/40,.01,.3))}const rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);if(A.st=='chase'&&d<7&&!calm)P.shake=Math.max(P.shake,(1-d/7)*.9);if(d<20&&!A.su)S.step(clamp(.75-d/22,.02,.7)*(sees(A.x,A.z,P.x,P.z)?1:.6),((A.x-P.x)*rx+(A.z-P.z)*rz)/Math.max(d,3),1)}
   // contact
@@ -1660,11 +1676,11 @@ function env(){const K=LK[N.rain?'ulan':N.k];SKY.dome.material.map=SKY[K.sky];SK
 /* she can never leave a candy behind */
 function lure(q){if(A.stun>0||G.done||hyp(q.x-A.x,q.z-A.z)>36)return;
   if(G.sagad){if(!q.ok){q.ok=true;stun('react',1.2);say('Aling Maria','Hindi mo ako maloloko!',1.6)}return}
-  if(!q.ok){q.ok=true;anger(5);ev('hit');earn(0,null,'NAILIHIS SIYA!');nena(pick(["Sino 'yang nagto-torotot?!","Ikaw ba 'yan?!",cr==0||cr==3?'Ang ingay! Alas dose na ba?!':"Ang ingay! Sino'ng may torotot?!"]),2.4);A.say=4;setFace('calm')}
+  if(!q.ok){q.ok=true;anger(5);ev('hit');earn(0,null,'NAILIHIS SIYA!');nena(bunot(["Sino 'yang nagto-torotot?!","Ikaw ba 'yan?!",cr==0||cr==3?'Ang ingay! Alas dose na ba?!':"Ang ingay! Sino'ng may torotot?!"]),2.4);A.say=4;setFace('calm')}
   A.st='look';A.saw=false;A.see=0;A.lost=9;A.run=0;A.dis=4.5;A.sp=1;A.list=[[q.x,q.z]];A.path=[];A.re=0;A.wait=0}
 function tootTick(dt){const q=G.toot;if(!q)return;q.t-=dt;if((q.n-=dt)<0){q.n=.95;const d=hyp(q.x-P.x,q.z-P.z),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);S.toot(clamp(.42-d/90,.1,.42),((q.x-P.x)*rx+(q.z-P.z)*rz)/Math.max(d,3));if(!q.ok||A.st=='look')lure(q)}
   shoe.scale.setScalar(1+Math.max(0,q.n-.45)*.35);if(q.t<0||hyp(q.x-A.x,q.z-A.z)<1){if(q.t>0){shoe.visible=false;say('Aling Maria','Torotot lang pala! Nasaan na \'yon?!',2.2)}G.toot=null;shoe.scale.setScalar(1)}}
-function snack(){ev('snk');if(!G.sagad)anger(-15);stun('pick',G.sagad?1.1:2.9);S.coin();nena(pick(["Uy, kendi! Bawas sa utang mo 'yan!",'Sayang naman ito…','Paborito ko \'to, ah!']),2.4);earn(0,null,'NAPAHINTO SIYA!')}
+function snack(){ev('snk');if(!G.sagad)anger(-15);stun('pick',G.sagad?1.1:2.9);S.coin();nena(bunot(["Uy, kendi! Bawas sa utang mo 'yan!",'Sayang naman ito…','Paborito ko \'to, ah!']),2.4);earn(0,null,'NAPAHINTO SIYA!')}
 
 /* Marites strolls the street and tells on you */
 function marites(dt){if(!N.mar)return;const m=npcs[4];G.mar-=dt;m.wt=(m.wt||0)-dt;const dx=P.x-m.x,dz=P.z-m.z,d=hyp(dx,dz);
@@ -1802,7 +1818,7 @@ const blk=v=>$('blk').style.opacity=v;
 /* ---------- the five endings. She never finds you: you watch from your hiding spot until she gives up. Laktawan goes straight to the score ----------
    Everything runs on G.ct, the time in the scene. wOnce does a thing one time, wIn is true between two times */
 let WK={},wdt=0,wy=0,ny=PI,NE=null;
-const wEz=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},K0=(a,b)=>clamp((G.ct-a)/(b-a),0,1),wGo=(a,b)=>calm?+(G.ct>(a+b)/2):wEz(K0(a,b)),wOnce=(k,t,f)=>{if(G.ct>=t&&!WK[k]){WK[k]=1;f()}},wIn=(a,b)=>G.ct>=a&&G.ct<b,wSay=(t,who,s,d=2.6)=>wOnce('s'+t,t,()=>say(who,s,d)),
+const wEz=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},K0=(a,b)=>clamp((G.ct-a)/(b-a),0,1),wGo=(a,b)=>calm?+(G.ct>(a+b)/2):wEz(K0(a,b)),wOnce=(k,t,f)=>{if(G.ct>=t&&!WK[k]){WK[k]=1;f()}},wIn=(a,b)=>G.ct>=a&&G.ct<b,wSay=(t,who,s,d=2.6)=>{if(VN&&!WK['s'+t]&&G.ct<t+1.2)return;/* let the line before it finish */wOnce('s'+t,t,()=>say(who,s,d))},
  wTurn=(a,b,k)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return a+d*k},
  wLook=(x,y,z,a,b,c,f=1)=>{cam.position.set(x,y,z);cam.up.set(0,1,0);cam.lookAt(a,b,c);cam.fov=fovB*f;cam.updateProjectionMatrix();candle.position.set(lerp(x,a,.6),2,lerp(z,c,.6));candle.intensity=G.tg?.25:.8},
  /* your own eyes, between the edges of the place you hide in */
@@ -2092,7 +2108,7 @@ const PROP=[],kasama=()=>{if(PROP[cr]!==undefined)return PROP[cr];const g=new T.
   if(cr==3){const d=pr({shirt:'#ff6fae',pants:'#c93a78',acc:'bun skirt'},-1.15,10.7,.75);d.ra.rotation.x=-1.1;for(let i=0;i<5;i++)b.ball(-.62+Math.cos(i*1.26)*.07,1.25,11.05+Math.sin(i*1.26)*.07,.06,'#e0344a',6);b.ball(-.62,1.28,11.05,.05,'#ffd84d',6);b.cyl(-.62,1.05,11.05,.012,.012,.36,'#3f8a45');n=1}
   if(n)g.add(b.mesh(litP));sc.add(g);return PROP[cr]=cr>0&&cr<4?g:null},showProps=i=>{if(inPic)inPic.visible=false;inPic=null;BO.g.visible=false;if(i<0)return;const g=kasama();if(g){g.visible=cr!=1||i==1;inPic=g}if(cr==2){BO.g.visible=i==1;BO.g.position.set(1,0,9.25);BO.g.rotation.y=-.1;BO.g.ra.rotation.x=0}};
 const readT=s=>Math.max(2.9,1.1+s.length*.052),
- shotText=i=>{const[w,s]=N.story[i];$('sw').textContent=w||(i?'':PLN[cr]);$('sw').hidden=!$('sw').textContent;$('sy').textContent=s;$('sw').style.color=CO_[w]||'';vo(w,s,1.2);G.cl=readT(s)},
+ shotText=i=>{const[w,s]=N.story[i];$('sw').textContent=w||(i?'':PLN[cr]);$('sw').hidden=!$('sw').textContent;$('sy').textContent=s;$('sw').style.color=CO_[w]||'';vo(w,s,1.2);G.cl=Math.max(readT(s),vLen(w,s)+.4)},
  story=()=>{reset();$('title').hidden=$('hud').hidden=true;mode='story';G.si=-1;size();nextShot()},
  nextShot=()=>{G.ct=0;const q=SHOT[cr][++G.si];$('story').hidden=false;shotText(G.si);setLamp(!!(q&&q.own));vm.visible=!!(q&&q.own);hand.visible=guhit.m.visible=false;nm.visible=!q||!!q.a;showProps(q?G.si:-1);if(!q){setFace('calm');mode='cut';return}setFace(q.f||'calm');if(q.own&&q.a)S.spot()};
 function storyTick(dt,t){const q=SHOT[cr][G.si],k=clamp(G.ct/G.cl,0,1),c=q.c,m=calm?[0,0,0]:q.m,wk=!calm&&q.own&&!q.a?1:0,b=wk?Math.sin(G.ct*7)*.018:0;G.ct+=dt;cam.fov=fovB;cam.updateProjectionMatrix();cam.position.set(c[0]+m[0]*k,c[1]+m[1]*k+b,c[2]+m[2]*k);cam.lookAt(c[3],c[4]+b*.5,c[5]);
@@ -2146,7 +2162,7 @@ function openScore(){const live=mode!='title'&&G&&(G.t>0||G.fs),end=mode=='end',
 $('scrx').onclick=()=>$('scr').hidden=true;$('scoreb').onclick=$('score2').onclick=openScore;
 $('gear').onclick=()=>{audio();openSet(false)};$('setx').onclick=shutSet;
 for(const[id,key,get,f]of[['vol','nena-vol',()=>vol,v=>{vol=v;if(AC)mast.gain.setTargetAtTime(.8*vol,AC.currentTime,.03)}],['mus','nena-mus',()=>mus,v=>mus=v],['sen','nena-sen',()=>sens,v=>sens=v]]){const e=$(id),o=$(id+'o'),show=()=>o.textContent=id=='sen'?(e.value/100).toFixed(1)+'×':e.value+'%';e.value=Math.round(get()*100);show();e.oninput=()=>{f(e.value/100);store(key,e.value);show()};if(id=='vol')e.onchange=()=>{audio();S.coin()}}
-function home(){try{speechSynthesis.cancel()}catch(e){}reset();chaseMix=0;marks.forEach(m=>m.visible=false);$('dir').style.opacity=0;$('hud').hidden=true;$('title').hidden=false;drawNg();mode='title';beat=0;size()}
+function home(){vOff();try{speechSynthesis.cancel()}catch(e){}reset();chaseMix=0;marks.forEach(m=>m.visible=false);$('dir').style.opacity=0;$('hud').hidden=true;$('title').hidden=false;drawNg();mode='title';beat=0;size()}
 const pause=()=>{if(mode!='play')return;chaseMix=0;music();openSet(true)};
 $('again').onclick=play;$('next').onclick=()=>{audio();ready(()=>{cr=Math.min(4,cr+1);world();story()})};$('home').onclick=pause;$('tohome').onclick=home;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(shareText);lab('copy').textContent='Nakopya!'}catch(e){$('ep').textContent=shareText;lab('copy').textContent='Kopyahin ang text sa itaas'}};
