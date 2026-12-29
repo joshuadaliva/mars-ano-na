@@ -783,7 +783,7 @@ const DPC=[{goal:HULOG[0],tip:'Pulutin ang mga barya at tulungan sina Lola Ising
     at:[[-16,1.5,'sa likod ng bahay ni Lola Ising'],[-16,12.5,'sa likod ng bahay mo'],[16,12.5,'sa likod ng bahay ni Mang Berto'],[16,-1.5,'sa likod ng bakanteng bahay']]}],
   /* rows of five coins: middle x, middle z, 1 = left to right */
   rows:[[-1.7,-8,0],[1.7,-3,0],[-1.2,1.5,0],[1.5,7,0],[-1.7,11.5,0],[1.6,14.6,0],[-9.5,6.6,1],[9.5,6.6,1],[-9.5,-6.6,1],[9.5,-6.6,1],[-16.3,-9,0],[-16.3,5.5,0],[-16.3,16,0],[16.3,-8.5,0],[16.3,3,0],[16.3,16,0]]}];
-const ROWN=6,COINV=10,PALN=3,CLINK=10;
+const ROWN=4,ROWT=25,COINV=10,PALN=3,CLINK=10;
 function dpStart(){const d=G.dp;$('stage').classList.toggle('dp',!!d);if(!d)return;G.pal=PALN+(SV.rk>=5);G.job=d.jobs.map(()=>0);G.rows=[];G.rt_=[];G.cb=0;G.mali=0;G.pl=G.pl.filter(q=>q[2]!=sagad).map((q,i,l)=>[Math.round(d.goal*(.12+.66*i/(l.length-1))),...q.slice(1)]);for(let i=0;i<ROWN;i++)dpRow();$('perap').className='';peraUI()}
 function dpRow(){const L=G.dp.rows,free_=L.map((q,i)=>i).filter(i=>!G.rows.includes(i)&&i!=G.lr&&hyp(L[i][0]-P.x,L[i][1]-P.z)>9);if(!free_.length)return false;const i=pick(free_),[x,z,h]=L[i];G.rows.push(i);for(let k=-2;k<3;k++)spawn('coin',x+(h?k*1.15:0),z+(h?0:k*1.15),.55,COINV).row=i;return true}
 function peraUI(){const d=G.dp,w=$('pera');$('perat').textContent=peso(G.money);$('perag').textContent='/ '+peso(d.goal);$('perab').style.transform=`scaleX(${Math.min(1,G.money/d.goal)})`;w.classList.toggle('puno',G.money>=d.goal);w.setAttribute('aria-valuemax',d.goal);w.setAttribute('aria-valuenow',G.money)}
@@ -809,7 +809,7 @@ function dpTalk(n){if(G.full)return null;const po=PO[n.id]?' po':'',J=G.dp.jobs,
     return{s:j.ask,o:[[`Sige${po}! (${peso(j.pay)})`,()=>{G.job[i]=1;S.coin();if(j.at){const q=pick(j.at.filter(q=>hyp(q[0]-P.x,q[1]-P.z)>8));(G.jw=G.jw||[])[i]=q[2];spawn('sapin',q[0],q[1],.6)}hand.up=-.25;hudAll();talk(n.name,txt(j.how,i),[[`Sige${po}!`]])}]],ask:1,bye:`Mamaya na lang${po}.`}}
   return n.id=='marites'?{s:G.dp.clue,o:[],ask:1,bye:'Sige, alis na ako.'}:null}
 function dpFound(){const i=G.dp.jobs.findIndex(j=>j.at);G.job[i]=2;S.coin();buzz(40);hand.up=-.25;banner('Nakuha ang tsinelas!',1.5,'#57e0b0');say('','Ibalik mo kay Jun!',2.4);hudAll()}
-function dpTick(dt){G.cb-=dt;if(G.full)return;for(const r of[...G.rows])if(!items.some(i=>i.row===r&&!i.dead)){G.rows=G.rows.filter(q=>q!=r);G.lr=r;G.rt_.push(9)}G.rt_=G.rt_.map(t=>t-dt).filter(t=>t>0||!dpRow())}
+function dpTick(dt){G.cb-=dt;if(G.full)return;for(const r of[...G.rows])if(!items.some(i=>i.row===r&&!i.dead)){G.rows=G.rows.filter(q=>q!=r);G.lr=r;G.rt_.push(ROWT)}G.rt_=G.rt_.map(t=>t-dt).filter(t=>t>0||!dpRow())}
 /* you pay: the money goes over, the list comes up, and the stamp lands on it */
 const pera1=(()=>{const g=new T.Group(),b=batch();for(let i=0;i<3;i++){b.box(i*.012,i*.007,i*.01,.3,.006,.14,i%2?'#4f7fc4':'#5f93dc',0,i*.13-.13,0);b.box(i*.012,i*.007+.004,i*.01,.09,.002,.09,'#dfeaf8',0,i*.13-.13,0)}g.add(b.mesh(glowM));g.visible=false;sc.add(g);return g})();
 function pay(){if(!G.dp)return;G.done=G.won=true;stopInput();if(G.pin)uiHide();if(hidden)leave(hidden.ox,hidden.oz);chaseMix=0;$('hud').className='cine';$('sub').textContent='';$('banner').style.opacity=0;mode='bayad';G.bp=0;G.ct=0;blk(1)}

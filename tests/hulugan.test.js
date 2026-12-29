@@ -7,14 +7,14 @@ const PRE = `const fresh=()=>{cr=0;setLv(1);dpOn=true;world();reset();$('title')
 const run = q => p.evaluate(q => __e(q), `(()=>{${PRE}${q}})()`);
 
 /* coins */
-test('coins: six rows of five, all in the open, none inside something, and you can walk to each one', async () => {
-  const o = await run(`const bad=[];for(const[x,z,h]of G.dp.rows)for(let k=-2;k<3;k++){const a=x+(h?k*1.15:0),c=z+(h?0:k*1.15);if(!roomy(a,c)||houses.some(q=>Math.abs(a-q.cx)<4.6&&Math.abs(c-q.cz)<4.1)||Math.abs(a)>BX||Math.abs(c)>BZ)bad.push([x,z,k]);const w=path(0,0,a,c),e=w[w.length-1];if(!e||hyp(e[0]-a,e[1]-c)>1)bad.push(['path',x,z,k])}return[bad,coins().length,new Set(G.rows).size,coins().every(i=>i.v==10&&i.m.parent==sc&&i.m.visible)]`); assert.deepEqual(o, [[], 30, 6, true]);
+test('coins: four rows of five, all in the open, none inside something, and you can walk to each one', async () => {
+  const o = await run(`const bad=[];for(const[x,z,h]of G.dp.rows)for(let k=-2;k<3;k++){const a=x+(h?k*1.15:0),c=z+(h?0:k*1.15);if(!roomy(a,c)||houses.some(q=>Math.abs(a-q.cx)<4.6&&Math.abs(c-q.cz)<4.1)||Math.abs(a)>BX||Math.abs(c)>BZ)bad.push([x,z,k]);const w=path(0,0,a,c),e=w[w.length-1];if(!e||hyp(e[0]-a,e[1]-c)>1)bad.push(['path',x,z,k])}return[bad,coins().length,new Set(G.rows).size,coins().every(i=>i.v==10&&i.m.parent==sc&&i.m.visible)]`); assert.deepEqual(o, [[], 20, 4, true]);
 });
 test('coins: each one adds ₱10 to the money bar, and it does not come back at the same spot', async () => {
   const o = await run(`const out=[],c=coins()[0];P.x=c.x;P.z=c.z+.3;step(3);out.push(G.money>=10,$('perat').textContent==peso(G.money),items.includes(c),G.re.length);return out`); assert.deepEqual(o, [true, true, false, 0]);
 });
 test('coins: an empty row is replaced by another row somewhere else, away from you', async () => {
-  const o = await run(`const bad=[];for(let n=0;n<25;n++){const r=G.rows[0];for(const i of coins())if(i.row===r){i.dead=1;sc.remove(i.m)}items=items.filter(i=>!i.dead);step(2);if(G.rows.includes(r)||G.rows.length!=5)bad.push('gone');for(let i=0;i<600;i++)dpTick(1/60);const l=G.rows[G.rows.length-1],q=G.dp.rows[l];if(G.rows.length!=6||l==r||hyp(q[0]-P.x,q[1]-P.z)<9||coins().length!=30)bad.push([G.rows.length,l,r])}return bad`); assert.deepEqual(o, []);
+  const o = await run(`const bad=[];for(let n=0;n<25;n++){const r=G.rows[0];for(const i of coins())if(i.row===r){i.dead=1;sc.remove(i.m)}items=items.filter(i=>!i.dead);step(2);if(G.rows.includes(r)||G.rows.length!=3)bad.push('gone');for(let i=0;i<240;i++)dpTick(.1);if(G.rows.length!=3)bad.push('too soon');for(let i=0;i<15;i++)dpTick(.1);const l=G.rows[G.rows.length-1],q=G.dp.rows[l];if(G.rows.length!=4||l==r||hyp(q[0]-P.x,q[1]-P.z)<9||coins().length!=20)bad.push([G.rows.length,l,r])}return bad`); assert.deepEqual(o, []);
 });
 test('coins: she hears one from 10 m, not from farther, and not under the fireworks', async () => {
   const f = (d, x = '') => run(`P.x=0;P.z=6;A.x=0;A.z=6-${d};A.yaw=PI;A.wait=1e9;A.dis=9;A.st='roam';G.cb=0;A.say=9;${x}dpClink();return[A.st,sub()]`);
@@ -60,7 +60,7 @@ test('caught: a good palusot keeps all your money and all your chances, every ti
 });
 test('caught: a bad palusot costs half, the third one restarts the place', async () => {
   const o = await run(`const out=[];kita(350);for(let i=0;i<3;i++){P.x=0;P.z=8;grab();answer(false);out.push([mode,G.money,G.pal,sub()]);A.stun=0}out.push($('et').textContent,$('ep').textContent,$('next').hidden,$('again').hidden);dpOn=true;reset();out.push([G.money,G.pal,coins().length]);return out`);
-  assert.deepEqual(o.slice(0, 2), [['play', 180, 2, "Aling Maria: Pang-tubo lang 'to, Mars!"], ['play', 90, 1, "Aling Maria: Pang-tubo lang 'to, Mars!"]]); assert.deepEqual([o[2][0], o[2][1]], ['end', 0]); assert.deepEqual(o.slice(3), ['Ubos ang palusot mo!', 'Kinuha niya ang ₱90 mo. Pang-tubo lang daw! Mag-ipon ulit!', true, false, [0, 3, 30]]);
+  assert.deepEqual(o.slice(0, 2), [['play', 180, 2, "Aling Maria: Pang-tubo lang 'to, Mars!"], ['play', 90, 1, "Aling Maria: Pang-tubo lang 'to, Mars!"]]); assert.deepEqual([o[2][0], o[2][1]], ['end', 0]); assert.deepEqual(o.slice(3), ['Ubos ang palusot mo!', 'Kinuha niya ang ₱90 mo. Pang-tubo lang daw! Mag-ipon ulit!', true, false, [0, 3, 20]]);
 });
 test('caught: with no money she gets nothing, but it still costs a chance; what you carry stays with you', async () => {
   const o = await run(`chat(id('lola'));tap(0);tap(0);P.x=0;P.z=8;grab();const a=$('sn').textContent;answer(false);return[a,G.money,G.pal,sub(),G.job[0],dpHold()]`); assert.deepEqual(o, ['Magpalusot! Itigil ang bola sa puti.', 0, 2, 'Aling Maria: Wala ka pa ring pera?! Babalikan kita!', 1, 4]);
@@ -99,7 +99,7 @@ test('screen: the money bar never touches the map box, the buttons or itself, on
     const o = await run(`size();const bad=[],R_=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;for(const m of[0,340,990,1000]){fresh();G.job=[1,0];kita(m);hudAll();const T_=R_($('perat')),U=R_($('perag')),B=R_($('perab').parentNode);for(const i of['tl','lamp','home'])for(const[n,q]of[['t',T_],['g',U],['b',B]])if(hit(R_($(i)),q))bad.push([i,n,m]);if(hit(T_,U))bad.push(['self',m]);if(hit(R_($('eye')),B))bad.push(['eye',m])}return bad`); assert.deepEqual(o, [], w + 'x' + h) }
   await p.setViewportSize({ width: 740, height: 360 }); await run(`size()`);
 });
-test('speed: thirty coins on the street cost little', async () => {
+test('speed: twenty coins on the street cost little', async () => {
   const o = await run(`P.x=0;P.z=17;P.yaw=0;coins().forEach((i,n)=>{i.x=n%5-2;i.z=12-(n/5|0)*2;i.m.position.set(i.x,.55,i.z)});ren.info.autoReset=false;const n=()=>{const c=[],t=[];for(let i=0;i<8;i++){ren.info.reset();step();draw();c.push(ren.info.render.calls);t.push(ren.info.render.triangles)}return[Math.min(...c),Math.min(...t)]};n();const a=n(),g=new Set();for(const i of coins()){i.m.visible=false;i.m.traverse(o=>o.geometry&&g.add(o.geometry))}const c=n();ren.info.autoReset=true;return[a[0]-c[0],a[1]-c[1],g.size]`); assert.ok(o[0] > 0 && o[0] <= 32 && o[1] < 5000 && o[2] == 1, JSON.stringify(o));
 });
 test('by touch: Simulan plays the new story, Mabilisan goes straight to the 3-minute game, Home brings both back', async () => {
