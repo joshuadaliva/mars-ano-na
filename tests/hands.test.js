@@ -11,7 +11,7 @@ const run = (code, r, q = p) => q.evaluate(c => __e(c), `(()=>{${START(r)}${code
 
 /* the grip */
 test('grip: each item, the bibingka and the slippers too, is inside a closed fist, stands up out of it, and nothing else shows', async () => {
-  const o = await run(`at();const out=[];for(let k=0;k<6;k++){if(k==4){dpOn=true;reset();mode='play';G.intro=false;at()}if(k>3)G.job=k==4?[1,0]:[0,2];hold(k>3?0:k);step(20);hc.updateMatrixWorld(true);const f=wp(hand.pose[k]),bx=new T.Box3().setFromObject(hand.it[k]);out.push([hand.it.map(m=>+m.visible).join(''),[...new Set(hand.pose)].filter(q=>q.visible).length,hand.pose[k].visible,hand.open.visible,bx.containsPoint(f)||bx.distanceToPoint(f)<.02,bx.max.y-f.y>.03,bx.max.y-f.y>f.y-bx.min.y])}dpOn=false;return out`);
+  const o = await run(`at();const out=[];for(let k=0;k<6;k++){if(k==4){dpOn=true;reset();mode='play';G.intro=false;at()}if(k>3)G.job=k==4?[1,0]:[0,2];hold(k);step(20);hc.updateMatrixWorld(true);const f=wp(hand.pose[k]),bx=new T.Box3().setFromObject(hand.it[k]);out.push([hand.it.map(m=>+m.visible).join(''),[...new Set(hand.pose)].filter(q=>q.visible).length,hand.pose[k].visible,hand.open.visible,bx.containsPoint(f)||bx.distanceToPoint(f)<.02,bx.max.y-f.y>.03,bx.max.y-f.y>f.y-bx.min.y])}dpOn=false;return out`);
   o.forEach((q, k) => assert.deepEqual(q, ['000000'.slice(0, k) + '1' + '000000'.slice(k + 1), 1, true, false, true, true, true], 'item ' + k));
 });
 test('grip: an empty hand is not shown, and an open one only right after throwing', async () => {
