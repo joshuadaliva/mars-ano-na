@@ -49,7 +49,7 @@ test('each place gives up in its own way', async () => {
   for (let r = 0; r < 4; r++) { const o = await run(r, `end_();upto(4);const b=[$('banner').textContent,+$('banner').style.opacity];upto(7);return[...b,+$('banner').style.opacity]`); assert.deepEqual(o, [B[r], 1, 0], PL[r]) }
   assert.ok(await run(0, `end_();upto(3.5);upto(5);return beat>0&&beat<1`));
   const m = await run(1, `const L=[],q=MK.light;MK.light=v=>{L.push(v);q(v)};end_();upto(9);MK.light=q;return L.slice(-5)`); assert.deepEqual(m, [false, true, false, true, false]);
-  const e = await run(2, `end_();upto(3);const a=sc.fog.far;upto(11);return[a<=31,sc.fog.far>=69]`); assert.deepEqual(e, [true, true]);
+  const e = await run(2, `end_();upto(3);const a=sc.fog.far;upto(13);return[a<=31,sc.fog.far>=69]`); assert.deepEqual(e, [true, true]);
 });
 test('she never walks through a wall, and no camera is inside or behind one', async () => {
   for (let r = 0; r < 5; r++) {

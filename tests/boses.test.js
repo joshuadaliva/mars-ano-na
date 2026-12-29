@@ -12,7 +12,7 @@ const ready = p => E(p, 'vLoad()').then(() => until(p, '!!VD'));
 test('the pack: every entry is a whole mp3, in order, with a sane length', () => {
   const { m, size, b, at } = pack(); let o = 0;
   for (const k in m) { const [a, l, d] = m[k]; assert.equal(a, o, k); o += l; assert.equal(b[at + a], 0xff, k); assert.ok((b[at + a + 1] & 0xe0) == 0xe0, k); assert.ok(d > .5 && d < 9, k + ' ' + d); assert.ok(l > d * 4000 && l < d * 7500 + 2500, k + ' size') }
-  assert.equal(o, size); assert.ok(Object.keys(m).length >= 100);
+  assert.equal(o, size); assert.ok(Object.keys(m).length >= 132);
 });
 
 test('the pack: every line in it is still a line of the game, and every person who speaks has one', async () => {
@@ -137,4 +137,10 @@ test('endings: no recorded line is longer than the time it gets', async () => {
 test('story pictures stay until the line has been spoken', async () => {
   const p = await page(); await ready(p); await E(p, 'cr=2;world();reset();G.si=1;shotText(1)');
   const [cl, l] = await E(p, "[G.cl,vLen(...N.story[1])]"); assert.ok(l > 4 && cl >= l + .39, cl + ' ' + l); await p.context().close();
+});
+
+test('the sigh of relief that closes the endings has its voice, in both spellings', async () => {
+  const p = await page(); await ready(p); await E(p, 'go()');
+  for (const t of ['Hay, salamat! Hindi ako nakita ni Aling Maria!', 'Hay, salamat… hindi ako nakita ni Aling Maria!']) { await E(p, `vOff();say('Ikaw',${JSON.stringify(t)})`); await until(p, '!!VN'); assert.equal(await E(p, 'VN.k'), 'Ikaw|Hay, salamat… hindi ako nakita ni Aling Maria!') }
+  assert.equal(await E(p, "vMay('Ikaw',TAPOS)"), true); await p.context().close();
 });
