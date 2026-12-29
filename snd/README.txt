@@ -21,6 +21,6 @@ Other real recordings, cut and mixed for this game (tunog.mp3, hangin0-3.mp3):
 - Mixkit, Sound Effects Free License (mixkit.co/license), allowed in video games: gasps, woosh, doors, falls, puddle steps, crowds, crickets, birds,
   the slip on the banana (squeak, falling whistle, splat), the throw, the surprise when she sees you, the boom when you are caught, ka-ching (a bell and coins, only for real money), correct tone, sad trombone, clock.
   These may not be taken out of the game and shared as sounds on their own.
-The sigh after the soft drink is Mars's own recorded voice (ElevenLabs). The torotot, candy, pick-up, ding and ta-da sounds were made with code.
+The sigh after the soft drink is Mars's own recorded voice (ElevenLabs). The torotot, candy, pick-up, ding, ta-da and menu button sounds were made with code.
 
 tunog.mp3 holds every short sound; CLP in index.html says where each one starts. The click at its start marks the exact beginning.
