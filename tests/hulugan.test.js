@@ -47,7 +47,7 @@ test('anger: follows the money up, and down again when she takes half', async ()
 /* neighbours */
 test('Lola Ising: the bibingka goes in your hand, Mang Berto pays ₱300, only once', async () => {
   const o = await run(`const out=[],L=id('lola'),B=id('berto');out.push([dpWants(L),dpWants(B)]);chat(L);out.push(said(),opts());tap(0);out.push(said());tap(0);out.push([mode,G.job[0],held(),$('goal').textContent,dpWants(L),dpWants(B)]);hand.show();out.push(hand.it.map(q=>q.visible),sub());chat(L);out.push(said());tap(0);chat(B);out.push(said());tap(0);out.push([G.money,G.job[0],held(),dpWants(B)]);chat(L);out.push(opts()[0]);mode='play';return out`);
-  assert.deepEqual(o, [[true, false], 'Apo, pakidala naman ng bibingka kay Berto.', ['Sige po! (₱300)', 'Nasaan si Aling Maria?', 'Mamaya na lang po.'], 'Salamat, apo! Nasa dulo siya ng kalsada, malapit sa court.', ['play', 1, 4, 'Ihatid ang bibingka kay Mang Berto', false, true], [false, false, false, false, true, false], 'Sundan ang berdeng icon sa mapa!', 'Hinihintay na ni Berto ang bibingka, apo! Nasa dulo siya ng kalsada.', 'Ayun, ang bibingka ko! Eto ang ₱300 mo, Mars. Salamat!', [300, 3, 0, false], 'Patulong po!']);
+  assert.deepEqual(o, [[true, false], 'Apo, pakidala naman ng bibingka kay Berto.', ['Sige po! (₱300)', 'Nasaan si Aling Maria?', 'Mamaya na lang po.'], 'Salamat, apo! Nasa dulo siya ng kalsada, malapit sa court.', ['play', 1, 4, 'Ihatid ang bibingka kay Mang Berto', false, true], [false, false, false, false, true, false, false], 'Sundan ang berdeng icon sa mapa!', 'Hinihintay na ni Berto ang bibingka, apo! Nasa dulo siya ng kalsada.', 'Ayun, ang bibingka ko! Eto ang ₱300 mo, Mars. Salamat!', [300, 3, 0, false], 'Patulong po!']);
 });
 test('Jun: the slippers lie where he says, you can reach them, and he pays ₱200', async () => {
   const o = await run(`const bad=[],S_=new Set();for(let n=0;n<24;n++){fresh();const J=id('jun');P.x=n%2?0:-14.6;P.z=n%3*5;chat(J);if(said()!='Pre, pahanap ng tsinelas ko!')bad.push(said());tap(0);const t=said();tap(0);const i=items.find(q=>q.k=='sapin'),a=G.dp.jobs[1].at.find(q=>q[0]==i.x&&q[1]==i.z);S_.add(a[2]);if(!t.includes(a[2])||!roomy(i.x,i.z)||hyp(i.x-P.x,i.z-P.z)<=8)bad.push([t,a]);const w=path(0,0,i.x,i.z),e=w[w.length-1];if(!e||hyp(e[0]-i.x,e[1]-i.z)>1)bad.push('path');if(dpWants(J)||held())bad.push('early');P.x=i.x;P.z=i.z+.4;step(3);if(G.job[1]!=2||held()!=5||!dpWants(J)||$('goal').textContent!='Ibalik ang tsinelas kay Jun')bad.push(['found',G.job[1],$('goal').textContent]);const m=G.money;chat(J);tap(0);if(G.money!=m+200||G.job[1]!=3||held())bad.push('pay')}return[bad,S_.size]`); assert.deepEqual(o, [[], 4]);
@@ -58,11 +58,11 @@ test('jobs: you can say later, and you can do both at the same time', async () =
 const vis = `const vis=()=>hand.it.map(q=>+q.visible).join('');`;
 test('switching: the bibingka and the slippers are items too, and every press shows the next one', async () => {
   const o = await run(`${vis}const out=[];G.peel=2;G.throws=1;G.candy=0;G.soda=1;chat(id('lola'));tap(0);tap(0);out.push([sel,vis(),$('use').getAttribute('aria-label'),$('usen').textContent]);const go=d=>{swapItem(d);step(2);return vis()};out.push([go(),go(),go(),go()]);G.job[1]=1;spawn('sapin',P.x,P.z-.3,.6);step(3);out.push([sel,vis(),$('bar4').children.length]);out.push([go(),go(),go(),go(),go()]);out.push([go(-1),go(-1)]);pickItem(0);out.push(vis());pickItem(4);out.push(vis());return out`);
-  assert.deepEqual(o, [[4, '000010', 'Hawak: Bibingka', ''], ['100000', '010000', '000100', '000010'], [5, '000001', 6], ['100000', '010000', '000100', '000010', '000001'], ['000010', '000100'], '100000', '000010']);
+  assert.deepEqual(o, [[4, '0000100', 'Hawak: Bibingka', ''], ['1000000', '0100000', '0001000', '0000100'], [5, '0000010', 6], ['1000000', '0100000', '0001000', '0000100', '0000010'], ['0000100', '0001000'], '1000000', '0000100']);
 });
 test('switching: you still have the bibingka after using a banana, and you can deliver it with any item in your hand', async () => {
   const o = await run(`${vis}const out=[];G.peel=2;chat(id('lola'));tap(0);tap(0);pickItem(0);useItem();step(120);out.push([G.peel,vis(),G.bib,G.peels.length]);useItem();step(120);out.push([G.peel,sel!=0,G.bib]);pickItem(1);step(2);chat(id('berto'));out.push(said(),vis());tap(0);step(2);out.push([G.money,G.bib,sel<4,vis()[4]]);return out`);
-  assert.deepEqual(o, [[1, '100000', 1, 1], [0, true, 1], 'Ayun, ang bibingka ko! Eto ang ₱300 mo, Mars. Salamat!', '000010', [300, 0, true, '0']]);
+  assert.deepEqual(o, [[1, '1000000', 1, 1], [0, true, 1], 'Ayun, ang bibingka ko! Eto ang ₱300 mo, Mars. Salamat!', '0000100', [300, 0, true, '0']]);
 });
 test('switching: pressing use on the bibingka only tells you where it goes; without one there is nothing to switch to', async () => {
   const o = await run(`const out=[];chat(id('lola'));tap(0);tap(0);useItem();step(60);out.push(sub(),hand.act,G.bib,sel);fresh();out.push([G.bib,G.sap,$('bar4').children.length]);pickItem(4);out.push(sel);for(let i=0;i<8;i++){swapItem();out.push(sel<4)}return out`);
@@ -108,7 +108,7 @@ test('enough: you can also walk up from behind; through a wall does not count', 
 });
 test('paying: her question, the money, the stamp, her smile, then ₱9,000 left', async () => {
   const o = await run(`SV.dp=[];SV.st=[0];SV.tb=0;const out=[];kita(1000);A.x=0;A.z=5;A.wait=9;P.x=0;P.z=6.5;const till=f=>{for(let i=0;i<900&&!f();i++)step()};till(()=>mode=='talk');out.push(said(),opts());tap(0);step(20);out.push([mode,pera1.visible,nm.li.visible,nm.it.visible]);till(()=>G.bs==2);out.push(curF,pera1.visible);till(()=>mode=='talk');out.push(said(),opts());tap(0);step(3);out.push([mode,$('et').textContent,$('ep').textContent,$('rate').textContent,$('next').hidden,$('next').textContent],SV.dp,SV.tb,SV.st[0]);SV.tb=5;return out`);
-  assert.deepEqual(o, ['O, bakit ikaw na ang lumapit? Wala ka na namang pambayad, ano?', ['Meron, Mars! Eto ang ₱1,000!'], ['bayad', true, true, false], 'saya', false, "Totoo ba 'to?! ₱9,000 na lang! Manigong Bagong Taon, Mars!", ['Manigong Bagong Taon, Mars!'], ['end', 'Bayad na ang una!', '₱9,000 na lang ang utang mo kay Aling Maria.', '★★☆', false, 'Susunod: Palengke'], [1], 1, 2]);
+  assert.deepEqual(o, ['O, bakit ikaw na ang lumapit? Wala ka na namang pambayad, ano?', ['Meron, Mars! Eto ang ₱1,000!'], ['bayad', true, true, false], 'saya', false, "Totoo ba 'to?! ₱9,000 na lang! Manigong Bagong Taon, Mars!", ['Manigong Bagong Taon, Mars!'], ['end', 'Bayad na ang una!', '₱9,000 na lang ang utang mo kay Aling Maria. Susunod na hulog: ₱1,500.', '★★☆', false, 'Susunod: Palengke'], [1], 1, 2]);
 });
 test('stars: one for paying, one for no bad palusot, one for both jobs', async () => {
   const o = await run(`const f=(m,j)=>{fresh();G.mali=m;G.job=j;G.won=true;dpEnd('win');return $('rate').textContent};return[f(1,[0,3]),f(0,[0,3]),f(1,[3,3]),f(0,[3,3])]`); assert.deepEqual(o, ['★☆☆', '★★☆', '★★☆', '★★★']);
@@ -118,8 +118,8 @@ test('paying from anywhere: rain, Buboy, Marites, a hiding spot or brownout neve
 });
 
 /* the rest of the game stays the same */
-test('Mabilisan and the other four places: the 3-minute game, with its clock and no money bar', async () => {
-  const o = await run(`const out=[];for(let r=0;r<5;r++){dpOn=r>0;cr=r;world();reset();$('hud').hidden=false;mode='play';out.push([!!G.dp,G.pal,getComputedStyle($('pera')).display,getComputedStyle($('clock')).display,G.pl[G.pl.length-1][1],items.some(i=>i.k=='coin')])}cr=0;return out`); for (const q of o) assert.deepEqual(q, [false, 1, 'none', 'block', 'SAGAD MODE', false]);
+test('Mabilisan and the three places after the Palengke: the 3-minute game, with its clock and no money bar', async () => {
+  const o = await run(`const out=[];for(let r=0;r<5;r++){dpOn=r>1;cr=r;world();reset();$('hud').hidden=false;mode='play';out.push([!!G.dp,G.pal,getComputedStyle($('pera')).display,getComputedStyle($('clock')).display,G.pl[G.pl.length-1][1],items.some(i=>i.k=='coin')])}cr=0;return out`); for (const q of o) assert.deepEqual(q, [false, 1, 'none', 'block', 'SAGAD MODE', false]);
 });
 test('screen: the money bar never touches the map box, the buttons or itself, on any screen, at any amount', async () => {
   for (const [w, h] of [[740, 360], [640, 360], [568, 320], [896, 414], [1280, 720]]) {

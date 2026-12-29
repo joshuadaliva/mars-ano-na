@@ -155,7 +155,7 @@ test('words: nothing in round 2 still talks about the tiangge or the street', as
 });
 test('home: each round shows its place first, then the down payment or the occasion', async () => {
   const q = await still(await open(b, s.url, { width: 390, height: 844, tb: 2 }));
-  assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('#rds button')].map(b => [b.querySelector('.rp').textContent, b.querySelector('.rn').textContent])), [['Barangay', 'Down: ₱1,000'], ['Palengke', 'Sweldo'], ['Eskwelahan', 'Kuwentahan'], ['Perya', 'Naka-lock'], ['Sayawan', 'Naka-lock']]);
+  assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('#rds button')].map(b => [b.querySelector('.rp').textContent, b.querySelector('.rn').textContent])), [['Barangay', 'Down: ₱1,000'], ['Palengke', 'Down: ₱1,500'], ['Eskwelahan', 'Kuwentahan'], ['Perya', 'Naka-lock'], ['Sayawan', 'Naka-lock']]);
   assert.match(await q.locator('#rds button').nth(1).getAttribute('aria-label'), /Round 2: Palengke, Sweldo/); assert.deepEqual(q.errors, []); await q.context().close();
 });
 test('speed: the market is no heavier to draw than the street', async t => {
