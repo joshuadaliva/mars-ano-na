@@ -89,7 +89,7 @@ test('soft drink: still 9 seconds, 8.8 against 7.7, and no tiredness', async () 
 });
 test('reduced motion: the swing and the lines are much calmer', async () => {
   const c = await b.newContext({ viewport: ui, reducedMotion: 'reduce', isMobile: true, hasTouch: true }), q = await c.newPage(); q.errors = []; q.on('pageerror', e => q.errors.push(e.message));
-  await q.goto(s.url); await q.waitForFunction(() => window.__e && !document.getElementById('boot'), null, { timeout: 40000 }); await still(q);
+  await q.goto(s.url); await require('./helper').ready(q); await still(q);
   const code = SW + `P.boost=9;const F=jogs(0,60);return[rg(F.map(f=>f.l.y)),guhit.m.material.opacity]`, a = await run(code), d = await run(code, 0, q);
   assert.ok(d[0] < a[0] * .5 && d[1] < a[1] * .5, JSON.stringify([a, d])); assert.deepEqual(q.errors, []); await c.close();
 });

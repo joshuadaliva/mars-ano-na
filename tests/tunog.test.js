@@ -24,11 +24,11 @@ async function game(cr, { url = s.url, sounds = true } = {}) {
 }
 const count = (l, re) => l.split(' ').filter(x => re.test(x)).length;
 
-test('files: all there, small, and only the voices are fetched before the first tap', async () => {
+test('files: all there, small, and before the first tap only the voices, the home music and the short sounds are fetched', async () => {
   const d = path.join(process.env.GAME_ROOT || path.join(__dirname, '..'), 'snd'), f = fs.readdirSync(d);
   for (const n of ['tunog', 'kaba', 'habol', 'tago', 'budots', 'sayaw', 'videoke', 'hangin0', 'hangin1', 'hangin2', 'hangin3']) { assert.ok(f.includes(n + '.mp3'), n); assert.ok(fs.statSync(path.join(d, n + '.mp3')).size < 600e3, n + ' is small') }
-  const q = await serve(), p = await open(b, q.url, { tb: 5 }); await p.waitForTimeout(500);
-  assert.deepEqual(Object.keys(q.hits).filter(x => /snd/.test(x)), ['/snd/boses.bin']); assert.deepEqual(p.errors, []); await p.close(); q.close();
+  const q = await serve(), p = await open(b, q.url, { tb: 5 }); await p.waitForTimeout(3000);
+  assert.deepEqual(Object.keys(q.hits).filter(x => /snd/.test(x)).sort(), ['/snd/boses.bin', '/snd/tago.mp3', '/snd/tunog.mp3']); assert.deepEqual(p.errors, []); await p.close(); q.close();
 });
 test('short sounds: every one can be heard, starts at once and does not distort', async () => {
   const p = await game(2), r = await p.E(`Object.entries(CLP).map(([k,[o,d]])=>{const b=BUF.tunog,x=b.getChannelData(0),a=Math.round((.2+clp0+o)*b.sampleRate),n=Math.round(d*b.sampleRate);let m=0,first=-1;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(x[a+i]));for(let i=0;i<n;i++)if(Math.abs(x[a+i])>m*.06){first=i/b.sampleRate;break}return[k,m,first,d,o+d+.2+clp0<=b.duration]})`);
@@ -239,4 +239,25 @@ test('an ampao is real money: ka-ching; nothing in any place is a coin, and the 
 });
 test('without the sound file: the simple tones take over and nothing breaks', async () => {
   const z = await serve({ broken: f => f == '/snd/tunog.mp3' }), p = await game(1, { url: z.url, sounds: false }); await p.E(`S.ding();S.tada();S.coin();S.cash();praise('NADULAS!');praise('X','ding');0`); assert.deepEqual(p.errors, []); await p.close(); z.close();
+});
+
+// ---- the main screens have sound too
+test('menu home: music at full strength in all places, the party music in the Sayawan, and back again', async () => {
+  const p = await game(0); await p.E(`home();cr=0;for(let i=0;i<9;i++)tick(1/30);0`); await p.hold(1600, `tick(1/60)`); assert.equal(await p.E('mode'), 'title'); assert.ok(await p.E(`tVol('tago')`) > .4, 'home music');
+  await p.E(`cr=4;world();reset();$('hud').hidden=true;mode='title';0`); for (let i = 0; i < 60 && !await p.E('!!TRK.sayaw'); i++) await p.hold(100, 'tick(1/30)');
+  await p.hold(2200, 'tick(1/30)'); assert.ok(await p.E('gPa.gain.value') > .15, 'party'); assert.ok(await p.E(`tVol('tago')`) < .08); const a = await p.E('TRK.sayaw.at'); await p.hold(1500, 'tick(1/30)'); assert.equal(await p.E('TRK.sayaw.at'), a, 'does not start over');
+  await p.E(`cr=0;world();reset();$('hud').hidden=true;mode='title';0`); await p.hold(1800, 'tick(1/60)'); assert.equal(await p.E('!!TRK.sayaw'), false); assert.ok(await p.E(`tVol('tago')`) > .4); assert.deepEqual(p.errors, []); await p.close();
+});
+test('menu score screen: quiet under the sad trombone, then the music comes back; after winning the Sayawan the party goes on', async () => {
+  const p = await game(1); await p.E(`G.t=50;finish('lose');0`); await p.hold(1700, 'tick(1/60)'); assert.ok(await p.E(`tVol('tago')`) < .16, 'room for the trombone'); await p.hold(2600, 'tick(1/60)'); assert.ok(await p.E(`tVol('tago')`) > .25, 'music'); await p.close();
+  const q = await game(4); await q.E(`G.t=LV.n;wakas();tapos();0`); assert.equal(await q.E('mode'), 'end'); await q.hold(2500, 'tick(1/30)'); assert.ok(await q.E('!!TRK.sayaw&&gPa.gain.value>.1')); const a = await q.E('TRK.sayaw.at'); await q.hold(1500, 'tick(1/30)'); assert.equal(await q.E('TRK.sayaw.at'), a);
+  await q.E(`home();cr=4;go();0`); await q.E('LOG.length=0;0'); assert.deepEqual(q.errors, []); await q.close();
+});
+test('menu music slider at zero: the home screen is silent', async () => { const p = await game(1); await p.E('home();mus=0;0'); await p.hold(2200, 'tick(1/60)'); assert.ok(await p.E(`tVol('tago')`) < .02); await p.close() });
+test('menu buttons: one soft pop each, in the home screen, settings and scores; none from a locked round or from the buttons of the game', async () => {
+  const p = await game(1), pops = async f => { await p.E('LOG.length=0;0'); await f(); return (await p.E(`LOG.join(' ')`)).split(' ').filter(x => x == 'pindot').length };
+  const cl = id => p.evaluate(i => document.querySelector(i).click(), id); await p.E('home();0');
+  assert.equal(await pops(() => cl('#gear')), 1); assert.equal(await pops(() => cl('#lv button')), 1); assert.equal(await pops(() => cl('#setx')), 1); assert.equal(await pops(() => cl('#scoreb')), 1); assert.equal(await pops(() => cl('#scrx')), 1); assert.equal(await pops(() => cl('#rds button:nth-child(1)')), 1);
+  await p.E(`SV.tb=1;drawNg();0`); assert.equal(await pops(() => cl('#rds button:nth-child(4)')), 0, 'locked');
+  await p.E('tStart();0'); assert.equal(await pops(() => cl('#lamp')), 0); assert.equal(await pops(() => cl('#act')), 0); assert.deepEqual(p.errors, []); await p.close();
 });

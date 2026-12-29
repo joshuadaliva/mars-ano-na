@@ -59,7 +59,7 @@ test('story: plays after Simulan and before the next round, but not when you try
 });
 test('story: with reduced motion the camera stands still', async () => {
   const c = await b.newContext({ viewport: ui, reducedMotion: 'reduce', isMobile: true, hasTouch: true }), q = await c.newPage(); await q.addInitScript(() => localStorage.setItem('nena-save2', JSON.stringify({ v: 4, st: [3, 3, 3, 3, 3], best: [], lus: [], tb: 5, rk: 1, ms: null, top: [], tot: { r: 0, w: 0, l: 0 } })));
-  await q.goto(s.url); await q.waitForFunction(() => window.__e && !document.getElementById('boot'), null, { timeout: 40000 }); await still(q);
+  await q.goto(s.url); await require('./helper').ready(q); await still(q);
   const code = `(()=>{${TELL.replace('R_', 1)}tick(1/60);const a=cam.position.clone();for(let i=0;i<120;i++)tick(1/60);return cam.position.distanceTo(a)})()`; assert.ok(await q.evaluate(c => __e(c), code) < .001); assert.ok(await p.evaluate(c => __e(c), code) > .3); await c.close();
 });
 
