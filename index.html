@@ -1156,7 +1156,7 @@ function itFit(it){const g=it.children.find(q=>q.visible);if(!g)return 1;let L=i
 function animNena(t0,v){const t=T0,m=nm,far=hyp(A.x-cam.position.x,A.z-cam.position.z),dt=clamp(T0-jT,0,.12);jT=T0;faceTick(T0);m.cone.visible=far>9&&pk()==0;nLamp.visible=nGl.visible=pk()==0;m.rotation.order='YXZ';
   const z={y:0,rx:0,rz:0,br:0,bz:0,hx:0,hy:0,hz:0,lx:-.42,lz:.34,lf:-1.72,rx_:.74,ry_:-.15,rz_:.71,rf:-1.82,l1:0,l2:0,k1:0,k2:0,q:12},sw=(a,b)=>Math.sin(t*a+(b||0));
   if(A.stun>0&&A.sk){const e=A.s0-A.stun;if(A.sk=='slip'){const k=Math.min(1,e*3.5),u=A.stun<.5?A.stun*2:1;z.q=30;z.rx=-PI/2*k*u;z.y=Math.sin(Math.min(1,e*2.2)*PI)*.7+.3*k*u;z.l1=-1+sw(16)*.45;z.l2=-1-sw(16)*.45;z.k1=z.k2=.7;z.lx=-2.5+sw(13)*.5;z.rx_=-2.5-sw(13)*.5;z.ry_=0;z.lz=-.5;z.rz_=.5;z.lf=z.rf=-.4;z.hx=.35}
-    else if(A.sk=='hit'){z.rz=sw(9)*.12;z.hy=sw(12)*.5;z.lx=z.rx_=-2.4;z.ry_=0;z.lz=-.36;z.rz_=.36;z.lf=z.rf=-.95}
+    else if(A.sk=='hit'){z.rz=sw(9)*.12;z.hy=sw(12)*.5;z.lx=z.rx_=-2.4;z.ry_=0;z.lz=-.17;z.rz_=.17;z.lf=z.rf=-1}
     else if(A.sk=='pick'){const k=Math.min(1,e*4,A.stun*4);z.br=.95*k;z.rx_=-.9*k+sw(9)*.12;z.ry_=0;z.rz_=.05;z.rf=-.3;z.l1=z.l2=-.75*k;z.k1=z.k2=1.25*k;z.y=-.16*k;z.lx=.1;z.lf=-1.5;z.hx=-.35*k}
     else if(A.sk=='tired'){z.br=.42+sw(7)*.06;z.lx=z.rx_=-.62;z.ry_=0;z.lz=.1;z.rz_=-.1;z.lf=z.rf=-.42;z.l1=z.l2=-.34;z.k1=z.k2=.42;z.y=-.03;z.hx=-.12+sw(7)*.1}
     else{z.q=22;z.y=Math.abs(Math.sin(e*9))*.12;z.rx_=-1.75;z.ry_=.1;z.rz_=.1;z.rf=-.12;z.lx=-.2;z.lz=-.25;z.lf=-1.7;z.br=-.06}}
