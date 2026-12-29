@@ -1,7 +1,7 @@
 // Serves the game and opens it in Chromium. Only the served copy gets a hook (window.__e) into the game's private code.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const ROOT = process.env.GAME_ROOT || path.join(__dirname, '..');
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
 const html = () => { const s = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), i = s.lastIndexOf('requestAnimationFrame(frame);\n}'); if (i < 0) throw new Error('hook point not found'); return s.slice(0, i) + 'window.__e=q=>eval(q);' + s.slice(i) };
 
 // slow: { '/path': bytes per 50 ms }, broken: function(url, nth request) => true to drop it
