@@ -178,7 +178,7 @@ test('small map: dancers show up when they arrive, and cleared tables turn grey'
   const o = await run(`away();step(3);mapBase();const px_=(x,z)=>[...mBase.getContext('2d').getImageData((x+BX+MO)*MQ,(z+BZ+MO)*MQ,1,1).data].slice(0,3).join();const g=CC.lines[0],l=CC.low[0],a=[px_(g.x,g.z),px_(l.x,l.z)];night();rise();mapBase();return[a[0]!=px_(g.x,g.z),a[1]!=px_(l.x,l.z)]`); assert.deepEqual(o, [true, true]);
 });
 test('winning: the last round goes to the special ending, straight from the party', async () => {
-  const o = await run(`G.t=179.99;tick(1/30);const m=[mode];let n=0;for(let i=0;i<3000&&mode!='end';i++){tick(1/60);if(mode!=m.at(-1))m.push(mode);const k=$('opts')&&$('opts').children[0];if(mode=='talk'&&k)k.click();n++}return m`); assert.ok(o.includes('twist') || o.includes('win'), JSON.stringify(o)); assert.ok(!o.includes('caught'));
+  const o = await run(`G.t=179.99;tick(1/30);const m=[mode];for(let i=0;i<2400&&mode!='end';i++){tick(1/30);if(mode!=m.at(-1))m.push(mode)}return[m,!!NE]`); assert.deepEqual(o, [['wakas', 'end'], true]);
 });
 test('home: the party shows behind the menu, upright and sideways, with her in view', async () => {
   await Promise.all([[390, 844], [360, 640], [844, 390], [1280, 720]].map(async ([width, height]) => { const q = await still(await open(b, s.url, { width, height, tb: 4 }));

@@ -13,7 +13,7 @@ const TELL = `cr=R_;world();story();`;
 test('name: every speaker, sign and sentence about her says Aling Maria', async () => {
   const src = await (await fetch(s.url)).text(), code = src.split('\n').filter(l => l.length < 20000).join('\n');
   const left = [...code.matchAll(/.{0,24}\b(?:ni|si|kay) Mars\b.{0,14}/gi)].map(m => m[0]); assert.equal(left.length, 4, left.join(' | ')); for (const q of left) assert.match(q, /nasaan si Mars|Hindi si Mars ito|utang ni Mars\?|paa ni Mars/);   // in these four she is talking about you
-  assert.doesNotMatch(code, /say\('Mars'|L\('Mars'|Aling Nena/); assert.match(code, /<title>Mars, Ano Na\?<\/title>/);
+  assert.doesNotMatch(code, /say\('Mars'|L\('Mars'|Aling Nena\b/); assert.match(code, /<title>Mars, Ano Na\?<\/title>/);
   const o = await run(`nena('Mars, ano na?');const a=$('sub').textContent;caught();return[a,$('sub').textContent,$('hud').textContent.includes('Galit niya')]`); assert.match(o[0], /^Aling Maria: Mars, ano na\?/); assert.ok(o[2]);
 });
 test('name: her mouth moves when Aling Maria talks, and stays shut when you or others talk', async () => {

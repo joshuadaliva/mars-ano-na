@@ -82,7 +82,7 @@ test('speed lines: they last as long as the drink, thin out at the end, and alwa
   assert.ok(o.early > .6 && o.mid > .6, JSON.stringify(o)); assert.ok(o.late < o.mid * .7 && o.late > 0, JSON.stringify(o)); assert.equal(o.end, 0);
 });
 test('speed lines: gone when you hide, look back, get caught, win, or start again', async () => {
-  const o = await run(`const go_=()=>{reset();mode='play';G.intro=false;G.pl=[];at();P.boost=9;run_(true);step(30);return guhit.m.visible};const out=[];out.push(go_());hidden=hides[0];uiHide();step(2);out.push(guhit.m.visible);hidden=null;uiHide();go_();inp.back=true;step(30);out.push(guhit.m.visible);inp.back=false;go_();G.pal=0;caught();out.push(guhit.m.visible);go_();win();out.push(guhit.m.visible);go_();reset();out.push(guhit.m.visible);return out`); assert.deepEqual(o, [true, false, false, false, false, false]);
+  const o = await run(`const go_=()=>{reset();mode='play';G.intro=false;G.pl=[];at();P.boost=9;run_(true);step(30);return guhit.m.visible};const out=[];out.push(go_());hidden=hides[0];uiHide();step(2);out.push(guhit.m.visible);hidden=null;uiHide();go_();inp.back=true;step(30);out.push(guhit.m.visible);inp.back=false;go_();G.pal=0;caught();out.push(guhit.m.visible);go_();wakas();out.push(guhit.m.visible);go_();reset();out.push(guhit.m.visible);return out`); assert.deepEqual(o, [true, false, false, false, false, false]);
 });
 test('soft drink: still 9 seconds, 8.8 against 7.7, and no tiredness', async () => {
   const o = await run(`const v=()=>{const z=P.z;step();return(z-P.z)*60};at();run_(true);step(10);const a=v();P.sta=.5;drink();step(10);const c=v(),st=P.sta;return[a,c,st,P.boost]`); assert.ok(Math.abs(o[0] - 7.7) < .1 && Math.abs(o[1] - 8.8) < .1, o); assert.equal(o[2], 1); assert.ok(o[3] > 8.7);
