@@ -27,7 +27,7 @@ test('story: three shots with their own words in every round, she speaks in the 
   for (let r = 0; r < 5; r++) {
     const o = await p.evaluate(c => __e(c), `(()=>{${TELL.replace('R_', r)}const out=[];let last='';let t=0;while((mode=='story'||mode=='cut')&&t<60){tick(1/60);t+=1/60;const k=$('sw').textContent+'|'+$('sy').textContent;if(k!=last&&!$('story').hidden){last=k;out.push([k,mode,+t.toFixed(1),nm.visible,vm.visible])}}return{out,t,end:mode,hint:!$('hint').hidden,bar:$('story').hidden}})()`);
     assert.equal(o.out.length, 3, JSON.stringify(o)); assert.deepEqual(o.out.map(q => q[1]), ['story', 'story', 'cut']); assert.ok(o.out[0][0].startsWith(PL[r] + '|')); assert.match(o.out[0][0], want[r]); assert.ok(o.out[1][0].startsWith('Aling Maria|')); assert.ok(o.out[2][0].startsWith('|'));
-    assert.equal(o.out[1][3], true); assert.equal(o.out[0][3], r == 0); assert.equal(o.out[0][4], r > 0); assert.ok(o.t > 8 && o.t < 19, 'seconds ' + o.t); assert.equal(o.end, 'talk'); assert.equal(o.hint, true); assert.equal(o.bar, true);
+    assert.equal(o.out[1][3], true); assert.equal(o.out[0][3], r == 0); assert.equal(o.out[0][4], r > 0); assert.ok(o.t > 8 && o.t < 21, 'seconds ' + o.t); assert.equal(o.end, 'talk'); assert.equal(o.hint, true); assert.equal(o.bar, true);
   }
 });
 test('story: enough time to read each text', async () => {

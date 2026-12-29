@@ -109,7 +109,7 @@ test('the file came too late for that line: it is not said out of place', async 
 test('the file cannot be downloaded: the phone voice speaks, the game goes on, and it tries again later', async () => {
   let down = true; const z = await serve({ broken: f => down && f == '/snd/boses.bin' }), p = await page(z.url); await E(p, 'vLoad()'); await until(p, 'VS<0');
   await E(p, "go();say('Aling Maria','Ayan ka pala!')"); assert.ok((await p.evaluate(() => said)).includes('ayan ka pala!')); assert.deepEqual(p.errors, []);
-  down = false; await E(p, 'VS=-.001;vLoad()'); await until(p, '!!VD'); await E(p, "vOff();said.length=0;say('Aling Maria','Ayan ka pala!')"); await until(p, '!!VN'); assert.deepEqual(await p.evaluate(() => said), []);
+  down = false; await E(p, 'VS=-.001;vLoad()'); await until(p, 'VS==2'); await E(p, "vOff();said.length=0;say('Aling Maria','Ayan ka pala!')"); await until(p, '!!VN'); assert.deepEqual(await p.evaluate(() => said), []);
   await p.context().close(); z.close();
 });
 
@@ -155,4 +155,37 @@ test('nothing is left without a voice: her lines in every place, the greetings a
   // so every place keeps to its own lines: nothing borrowed
   assert.ok(await E(p, `[0,1,2,3,4].every(c=>['look','hoy','run'].every(g=>{for(let i=0;i<150;i++)if(!LN[c][g].includes(bunot(LN[c][g],g)))return false;return true}))`));
   await p.context().close();
+});
+
+// ---- the voice of the story: there from the first word
+const start = (p, cr = 0) => p.evaluate(cr => { const E = q => __e(q); window.LOGV = []; E(`cr=${cr};world();0`); const t0 = performance.now(); let k = null, s = -1, v = null; const f = () => { const [m, i, n, sv] = E(`[mode,G.si,VN&&VN.k,!$('sv').hidden]`); if ((m == 'story' || m == 'cut') && i != s) { s = i; LOGV.push(['pic', i, (performance.now() - t0) / 1000]) } if (n && n != k) { k = n; LOGV.push(['say', i, (performance.now() - t0) / 1000, n]) } if (sv && !v) { v = 1; LOGV.push(['wait', i]) } setTimeout(f, 15) }; E('story();0'); f() }, cr);
+test('the pack: the story comes first, place by place, so it arrives first', () => {
+  const { m } = pack(), src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\\'/g, "'"), end = k => m[k][0] + m[k][1], K = Object.keys(m);
+  const f = K.findIndex(k => k.startsWith('Tagapagsalaysay|Disyembre 31')); assert.equal(f, 0); const last = K.filter(k => /^Tagapagsalaysay\|/.test(k)).pop(); assert.ok(end(last) < 450e3, 'story ends at ' + end(last)); assert.ok(end(K[2]) < 130e3, 'first place ' + end(K[2]));
+});
+test('voices start to download on the title screen, before any tap; not when the phone saves data', async () => {
+  const q = await serve(), p = await open(b, q.url, { tb: 1 }); await p.waitForFunction(() => __e('VS==2'), null, { timeout: 9000 }); assert.equal(await E(p, 'AC===undefined||AC===null'), true); assert.equal(q.hits['/snd/tunog.mp3'], undefined); await p.context().close();
+  const c = await b.newContext(), o = await c.newPage(); await o.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } })); await o.goto(q.url); await require('./helper').ready(o); await o.waitForTimeout(900); assert.equal(await o.evaluate(() => __e('VS')), 0); await c.close(); q.close();
+});
+test('all five places: every line of the story is heard, together with its picture', async () => {
+  for (const cr of [0, 1, 2, 3, 4]) { const p = await page(); await until(p, 'VS==2'); await start(p, cr); const n = await E(p, 'N.story.length'); let L = [];
+    for (let i = 0; i < n; i++) { await p.waitForFunction(i => LOGV.some(q => q[0] == 'say' && q[1] == i), i, { timeout: 6000 }); L = await p.evaluate(() => LOGV); const a = L.find(q => q[0] == 'pic' && q[1] == i)[2], v = L.find(q => q[0] == 'say' && q[1] == i); assert.ok(v[2] - a < (i ? .6 : 1.5), `place ${cr} line ${i}: ${(v[2] - a).toFixed(2)} s late`); const w = await E(p, `vKey(...N.story[${i}])`); assert.equal(v[3], w); await E(p, 'G.ct=99;0') }
+    assert.deepEqual(p.errors, []); await p.context().close() }
+});
+test('slow internet, tap at once: the story waits a moment, says so, and every line is still heard', async () => {
+  const z = await serve({ slow: { '/snd/boses.bin': 1500 } }), p = await page(z.url); await start(p, 0); await p.waitForFunction(() => LOGV.some(q => q[0] == 'say' && q[1] == 0), null, { timeout: 7000 });
+  const L = await p.evaluate(() => LOGV); assert.ok(L.some(q => q[0] == 'wait'), 'it says that it is loading'); assert.ok(await E(p, "$('sv').hidden"), 'and stops saying it'); assert.ok(await E(p, 'G.ct<1.2&&G.cl>=G.ct+VN.d-.6'), 'the picture waited and stays until the end of the line'); await p.waitForFunction(() => LOGV.some(q => q[0] == 'say' && q[1] == 1), null, { timeout: 14000 }); assert.deepEqual(await p.evaluate(() => said), []); await p.context().close(); z.close();
+});
+test('the voice never comes: the story goes on by itself after five seconds in all, with its words, and can be tapped away', async () => {
+  const z = await serve({ hold: { '/snd/boses.bin': 9000 } }), p = await page(z.url); await p.evaluate(() => { window.requestAnimationFrame = () => 0 }); await p.waitForTimeout(80); await E(p, 'cr=0;world();story();0');
+  const o = await E(p, `(()=>{const t=[];let n=0,s=G.si;while(mode=='story'&&n<2000){tick(1/30);n++;if(G.si!=s||mode!='story'){t.push(n/30);n=0;s=G.si}}return[t,mode,readT(N.story[0][1]),readT(N.story[1][1])]})()`); assert.equal(o[1], 'cut'); assert.ok(Math.abs(o[0][0] - o[2] - 5) < .3, 'first ' + o[0]); assert.ok(Math.abs(o[0][1] - o[3]) < .3, 'the second does not wait again');
+  await E(p, 'story();for(let i=0;i<15;i++)tick(1/30);0'); await E(p, "$('story').onclick()"); assert.equal(await E(p, 'G.si'), 1); await E(p, "$('skip').onclick({stopPropagation(){}})"); assert.ok(['play', 'talk'].includes(await E(p, 'mode'))); assert.deepEqual(p.errors, []); await p.context().close(); z.close();
+});
+test('the download breaks halfway: what arrived is used, the rest comes with the next try', async () => {
+  let n = 0; const srv = require('http').createServer((q, r) => { const f = path.join(ROOT, 'snd/boses.bin'), d = fs.readFileSync(f); r.writeHead(200, { 'access-control-allow-origin': '*', 'content-length': d.length }); if (!n++) { r.write(d.subarray(0, 500000)); setTimeout(() => r.destroy(), 300) } else r.end(d) }); await new Promise(k => srv.listen(0, k)); const u = `http://localhost:${srv.address().port}/`;
+  const z = await serve(), p = await open(b, z.url, { tb: 5, wait: false }); await p.addInitScript(() => 0); await p.route('**/snd/boses.bin', r => r.continue()); await require('./helper').ready(p); await until(p, 'VS!=1&&VS!=0'); await p.evaluate(u => { const o = fetch; window.fetch = (x, y) => o(/boses/.test(x) ? u : x, y); __e('audio();VD=null;VS=0;vLoad();0') }, u);
+  await until(p, 'VS<0'); assert.ok(await E(p, 'VD.got>400000&&VD.got<VD.b.length')); await E(p, `go();say(...['Ikaw',N.story[0][1]]);bigkas('',N.story[0][1]);0`); await until(p, '!!VN'); await E(p, 'vOff();VS=-.001;vLoad();0'); await until(p, 'VS==2'); assert.ok(await E(p, 'VD.got==VD.b.length&&Object.keys(VD.m).every(vHere)')); assert.deepEqual(p.errors, []); await p.context().close(); z.close(); srv.closeAllConnections(); srv.close();
+});
+test('the phone put the sound to sleep: the story waits, and a tap wakes it', async () => {
+  const p = await page(); await until(p, 'VS==2'); await E(p, 'AC.suspend()'); await until(p, "AC.state=='suspended'"); await E(p, 'cr=0;world();story();0'); await p.waitForTimeout(700); assert.ok(await E(p, 'G.ct<.3&&vHuli()'), 'waits'); await p.evaluate(() => dispatchEvent(new Event('touchend'))); await until(p, "AC.state=='running'&&G.ct>.3"); assert.equal(await E(p, 'vHuli()'), false); await p.context().close();
 });

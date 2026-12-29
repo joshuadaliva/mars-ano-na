@@ -15,7 +15,7 @@ async function game(cr, { url = s.url, sounds = true } = {}) {
     window.tRun=(sec,f)=>{LOG.length=0;for(let i=0;i<sec*30;i++){f&&f(i);tick(1/30)}return LOG.join(' ')};
     window.tVol=n=>TRK[n]?+TRK[n].g.gain.value.toFixed(3):null;
     audio();tStart();0`);
-  if (sounds) { const w = await p.E(`['tunog','kaba','habol','tago',cr<4?'hangin'+cr:'kaba'].concat(SNG[cr]?['awit_'+SNG[cr]]:[])`); await p.E('tick(1/30);0');
+  if (sounds) { const w = await p.E(`['tunog','kaba','habol','tago',cr<4?'hangin'+cr:'kaba'].concat(SNG[cr]?[SNG[cr]]:cr==4?['sayaw']:[])`); await p.E('tick(1/30);0');
     for (let i = 0; i < 100 && !await p.E(`${JSON.stringify(w)}.every(n=>BUF[n]&&BUF[n].duration)`); i++) await p.waitForTimeout(100);
     assert.ok(await p.E(`${JSON.stringify(w)}.every(n=>BUF[n]&&BUF[n].duration)`), 'every sound arrived') }
   // lets real time pass while the game holds one situation
@@ -24,11 +24,11 @@ async function game(cr, { url = s.url, sounds = true } = {}) {
 }
 const count = (l, re) => l.split(' ').filter(x => re.test(x)).length;
 
-test('files: all there, small, and nothing is fetched before the first tap', async () => {
+test('files: all there, small, and only the voices are fetched before the first tap', async () => {
   const d = path.join(process.env.GAME_ROOT || path.join(__dirname, '..'), 'snd'), f = fs.readdirSync(d);
-  for (const n of ['tunog', 'kaba', 'habol', 'tago', 'budots', 'awit_kuya', 'awit_ate', 'hangin0', 'hangin1', 'hangin2', 'hangin3']) { assert.ok(f.includes(n + '.mp3'), n); assert.ok(fs.statSync(path.join(d, n + '.mp3')).size < 600e3, n + ' is small') }
+  for (const n of ['tunog', 'kaba', 'habol', 'tago', 'budots', 'sayaw', 'videoke', 'hangin0', 'hangin1', 'hangin2', 'hangin3']) { assert.ok(f.includes(n + '.mp3'), n); assert.ok(fs.statSync(path.join(d, n + '.mp3')).size < 600e3, n + ' is small') }
   const q = await serve(), p = await open(b, q.url, { tb: 5 }); await p.waitForTimeout(500);
-  assert.deepEqual(Object.keys(q.hits).filter(x => /snd/.test(x)), []); assert.deepEqual(p.errors, []); await p.close(); q.close();
+  assert.deepEqual(Object.keys(q.hits).filter(x => /snd/.test(x)), ['/snd/boses.bin']); assert.deepEqual(p.errors, []); await p.close(); q.close();
 });
 test('short sounds: every one can be heard, starts at once and does not distort', async () => {
   const p = await game(2), r = await p.E(`Object.entries(CLP).map(([k,[o,d]])=>{const b=BUF.tunog,x=b.getChannelData(0),a=Math.round((.2+clp0+o)*b.sampleRate),n=Math.round(d*b.sampleRate);let m=0,first=-1;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(x[a+i]));for(let i=0;i<n;i++)if(Math.abs(x[a+i])>m*.06){first=i/b.sampleRate;break}return[k,m,first,d,o+d+.2+clp0<=b.duration]})`);
@@ -46,9 +46,9 @@ test('sounds that never arrive: the simple ones play and nothing breaks; tried a
   assert.deepEqual(p.errors, []); await p.close(); q.close();
 });
 test('only the music of the place you are in is kept', async () => {
-  const p = await game(1); assert.deepEqual(await p.E(`Object.keys(BUF).sort()`), ['awit_kuya', 'habol', 'hangin1', 'kaba', 'tago', 'tunog']);
+  const p = await game(1); assert.deepEqual(await p.E(`Object.keys(BUF).sort()`), ['habol', 'hangin1', 'kaba', 'tago', 'tunog', 'videoke']);
   await p.E('cr=3;world();reset();mode="play";G.intro=false;tick(1/30);0'); await p.waitForTimeout(1500); await p.E('music();0');
-  assert.deepEqual(await p.E(`Object.keys(BUF).sort()`), ['awit_ate', 'habol', 'hangin3', 'kaba', 'tago', 'tunog']); assert.equal(await p.E('TRK.hangin1'), undefined); assert.deepEqual(p.errors, []); await p.close();
+  assert.deepEqual(await p.E(`Object.keys(BUF).sort()`), ['habol', 'hangin3', 'kaba', 'tago', 'tunog', 'videoke']); assert.equal(await p.E('TRK.hangin1'), undefined); assert.deepEqual(p.errors, []); await p.close();
 });
 test('music: calm when far, "kaba" rises when she is near, chase music in a chase, and back again', async () => {
   const p = await game(0); await p.E('P.x=8;P.z=12;A.x=-8;A.z=-20;0'); await p.hold(1800); const far = await p.E('[tVol("tago"),tVol("kaba"),tVol("habol")]');
@@ -72,23 +72,29 @@ test('the air of each place: real sound under the music, softer in a chase, none
     assert.ok(calm > .4 && run < .32 && run > .1, calm + ' ' + run); assert.ok(await p.E(`tVol('hangin${cr}')`) < .03); assert.ok(await p.E(`Math.abs(BUF.hangin${cr}.duration-24.5)`) < .1); assert.deepEqual(p.errors, []); await p.close() }
 });
 test('music slider at zero: no music; the hiding signal of the videoke can still be heard', async () => {
-  const p = await game(1); await p.E('mus=0;0'); await p.hold(1800); assert.ok(await p.E('tVol("tago")') < .01); await p.E('G.fireOn=7.5;coverFx();0'); await p.hold(500); assert.ok(await p.E('tVol("awit_kuya")') > .2); await p.close();
+  const p = await game(1); await p.E('mus=0;0'); await p.hold(1800); assert.ok(await p.E('tVol("tago")') < .01); await p.E('G.fireOn=7.5;coverFx();0'); await p.hold(500); assert.ok(await p.E('tVol("videoke")') > .2); await p.close();
 });
-for (const [cr, w] of [[1, 'kuya'], [3, 'ate']]) test(`videoke in round ${cr + 1}: a real song, the next line each time, with its words, and it stops`, async () => {
+for (const cr of [1, 3]) test(`videoke in round ${cr + 1}: the real song, another part each time, with its words, and it stops`, async () => {
   const p = await game(cr), seen = [];
   assert.equal(await p.E('N.cover'), 'videoke');
-  for (let i = 0; i < 9; i++) { await p.E(`$('sub').textContent='';G.fire=-1;G.fireOn=0;tick(1/30);tick(1/30);0`); seen.push(await p.E(`$('sub').textContent`)); assert.ok(await p.E(`!!TRK.awit_${w}`)) }
-  assert.equal(new Set(seen.slice(0, 8)).size, 8, 'eight different lines'); assert.equal(seen[8], seen[0]); assert.ok(seen.every(t => /^♪ /.test(t)), seen[0]);
-  await p.hold(900, 'G.fireOn=5'); const loud = await p.E(`[tVol("awit_${w}"),tVol("tago")]`); assert.ok(loud[0] > .6 && loud[1] < .2, 'song in front of the music ' + loud);
-  await p.hold(1800, 'G.fireOn=0'); assert.ok(await p.E(`tVol("awit_${w}")`) < .02, 'quiet again'); assert.deepEqual(p.errors, []); await p.close();
+  for (let i = 0; i < 5; i++) { await p.E(`$('sub').textContent='';G.fire=-1;G.fireOn=0;tick(1/30);tick(1/30);0`); seen.push(await p.E(`$('sub').textContent`)); assert.ok(await p.E(`!!TRK.videoke`)) }
+  assert.equal(new Set(seen.slice(0, 4)).size, 4, 'four different parts ' + seen); assert.equal(seen[4], seen[0]); assert.ok(seen.every(t => /^♪ /.test(t)), seen[0]);
+  await p.hold(900, 'G.fireOn=5'); const loud = await p.E(`[tVol("videoke"),tVol("tago")]`); assert.ok(loud[0] > .6 && loud[1] < .2, 'song in front of the music ' + loud);
+  await p.hold(1800, 'G.fireOn=0'); assert.ok(await p.E(`tVol("videoke")`) < .02, 'quiet again'); assert.deepEqual(p.errors, []); await p.close();
+});
+test('videoke: the words change with the singing, and every part ends before the song does', async () => {
+  const p = await game(1); assert.ok(await p.E(`AWS.every(o=>o+7.5<BUF.videoke.duration)&&AWIT.every((q,i)=>!i||q[0]>AWIT[i-1][0])`));
+  await p.E(`vkn=0;$('sub').textContent='';G.fireOn=7.5;coverFx();0`); assert.match(await p.E(`$('sub').textContent`), /Isang kanta pa/);
+  await p.E(`TRK.videoke.at-=5;musika();0`); assert.match(await p.E(`$('sub').textContent`), /Kapitbahay/);
+  await p.E(`$('sub').textContent='Aling Maria: MARS!';TRK.videoke.at-=6;musika();0`); assert.equal(await p.E(`$('sub').textContent`), 'Aling Maria: MARS!'); await p.close();
 });
 test('videoke never covers a line someone is saying', async () => { const p = await game(1); await p.E(`$('sub').textContent='HOY!';G.fireOn=7.5;coverFx();0`); assert.equal(await p.E(`$('sub').textContent`), 'HOY!'); await p.close() });
 test('Barangay: the neighbour sings at the videoke machine, louder the nearer you are', async () => {
-  const p = await game(0); await p.E('P.x=-3;P.z=-9.5;0'); await p.hold(1500); const near = await p.E('tVol("awit_kuya")'); await p.E('P.x=8;P.z=16;0'); await p.hold(1700); const far = await p.E('tVol("awit_kuya")');
+  const p = await game(0); await p.E('P.x=-3;P.z=-9.5;0'); await p.hold(1500); const near = await p.E('tVol("videoke")'); await p.E('P.x=8;P.z=16;0'); await p.hold(1700); const far = await p.E('tVol("videoke")');
   assert.ok(near > .3 && far < .02, near + ' ' + far); await p.close();
 });
 test('school and dance: no videoke; the DJ is never mixed with the other music', async () => {
-  const p = await game(2); await p.hold(300); assert.ok(!await p.E('Object.keys(TRK).some(n=>/awit/.test(n))')); await p.close();
+  const p = await game(2); await p.hold(300); assert.ok(!await p.E('Object.keys(TRK).some(n=>/videoke/.test(n))')); await p.close();
   const q = await game(4); await q.E('CC.loud=true;A.st="chase";chaseMix=1;0'); await q.hold(900, 'CC.loud=true'); const on = await q.E('[tVol("kaba"),tVol("habol")]'); await q.hold(900, 'CC.loud=false'); const off = await q.E('tVol("habol")');
   assert.ok(on[0] < .03 && on[1] < .03, 'DJ alone ' + on); assert.ok(off > .4, 'chase music when the DJ stops ' + off); assert.deepEqual(q.errors, []); await q.close();
 });
@@ -125,7 +131,7 @@ test('steps: slippers on cement, wood inside a house, water in a puddle; hers ar
 test('knock, fall, throw, place, drink, dodge: each has its own sound', async () => {
   const p = await game(0), one = async (c, re) => { const l = await p.E(`tFar();LOG.length=0;${c};LOG.join(' ')`); assert.match(l, re, c); assert.ok(!l.includes('!'), l) };
   await one('S.knock()', /katok/); await one('S.knock(.8,-.3)', /kalampag/); await one('S.slip()', /bagsak/); await one('S.pinto()', /pinto/);
-  await one('G.peel=1;dropPeel()', /lapag/); await one(`handAct('throw',()=>{})`, /hagis/); await p.E('hand.act=null;0'); await one('G.soda=1;drink()', /lata/);
+  await one('G.peel=1;dropPeel()', /balat/); await one(`handAct('throw',()=>{})`, /hagis/); await p.E('hand.act=null;0'); await one(`handAct('drink',()=>{})`, /lata/); await p.E('hand.act=null;0');
   for (const [k, n] of [['candy', 'kendi'], ['toot', 'tama']]) await one(`G.shot={k:'${k}',x:0,z:6,y:.1,vx:0,vz:0,vy:-3,m:new T.Group()};tick(1/30)`, new RegExp(n));
   await one(`A.x=0;A.z=4;A.st='chase';G.dz={t:.5};iwas()`, /iwas/); assert.deepEqual(p.errors, []); await p.close();
 });
@@ -137,7 +143,7 @@ test('when she spots you, you gasp; a sound made far away is softer', async () =
   const l = await p.E(`tFar();P.x=0;P.z=6;A.x=0;A.z=2;A.yaw=0;A.wait=0;A.see=.99;tRun(1)`); assert.match(l, /gulat/, l); await p.close();
 });
 test('endings: no hunting music; the silent moment of the last ending stays silent', async () => {
-  for (const cr of [0, 4]) { const p = await game(cr); await p.E('A.st="look";0'); await p.hold(300); await p.E('wakas();chaseMix=0;0'); await p.hold(1800); const v = await p.E(`[Math.max(...Object.keys(TRK).filter(n=>!/hangin/.test(n)).map(tVol)),gAm.gain.value]`); assert.ok(v[0] < .02, cr + ' ' + v); assert.ok(cr ? v[1] < .03 : v[1] > .4, cr + ' ' + v); assert.deepEqual(p.errors, []); await p.close() }
+  for (const cr of [0, 4]) { const p = await game(cr); await p.E('A.st="look";0'); await p.hold(300); await p.E('wakas();chaseMix=0;0'); await p.hold(1800); const v = await p.E(`[Math.max(...Object.keys(TRK).filter(n=>!/hangin|sayaw/.test(n)).map(tVol)),gAm.gain.value]`); assert.ok(v[0] < .02, cr + ' ' + v); assert.ok(cr ? v[1] < .03 : v[1] > .4, cr + ' ' + v); assert.deepEqual(p.errors, []); await p.close() }
 });
 test('a whole minute in every place: no errors, and the sounds cost almost no time', async () => {
   for (const cr of [0, 1, 2, 3, 4]) { const p = await game(cr), ms = await p.E(`(()=>{G.fire=3;let q=0;const o=musika;for(let i=0;i<900;i++){inp.mz=-1;inp.run=i%200<120;if(mode!='play')break;tick(1/15)}mode='play';const t=performance.now();for(let i=0;i<3000;i++){hinga(.03);o(false)}return(performance.now()-t)/3000})()`); assert.ok(ms < .5, ms + ' ms'); assert.deepEqual(p.errors, []); await p.close() }
@@ -164,7 +170,7 @@ test('the clock ticks once a second in the last ten seconds only', async () => {
 test('budots: the full track plays only while she dances, in step with her, and stops with the scratch and an awkward silence', async () => {
   const p = await game(4); await p.E(`G.t=LV.n;wakas();0`);
   for (let i = 0; i < 100 && !await p.E(`BUF.budots&&BUF.budots.duration`); i++) await p.hold(100);
-  const at = async (t, on) => { await p.E(`LOG.length=0;while(G.ct<${t}&&mode=='wakas')tick(1/30);0`); if (!on) { await p.hold(250); return p.E(`TRK.budots?1:0`) } return p.E(`(()=>{music();const L=TLEN('budots'),e=Math.abs(trPos('budots')-CC.bt*60/138%L);return[1,Math.min(e,L-e),TRK.budots.g.gain.value>=0]})()`) };
+  const at = async (t, on) => { await p.E(`LOG.length=0;while(G.ct<${t}&&mode=='wakas')tick(1/30);0`); if (!on) { await p.hold(250); return p.E(`TRK.budots?1:0`) } return p.E(`(()=>{music();const L=TLEN('budots'),e=Math.abs(trPos('budots')-CC.bt*60/BPM%L);return[1,Math.min(e,L-e),TRK.budots.g.gain.value>=0]})()`) };
   assert.equal(await at(12, false), 0, 'not before the drop'); const a = await at(18, true); assert.ok(a[1] < .19, 'in step ' + a); const b2 = await at(36, true); assert.ok(b2[1] < .19, 'still in step ' + b2);
   const e = await at(41, false); assert.equal(e, 0, 'stops'); assert.match(await p.E(`LOG.join(' ')`), /kuliglig/); assert.deepEqual(p.errors, []); await p.close();
 });
@@ -172,4 +178,32 @@ test('budots: leaving in the middle of the dance stops it; without the file the 
   const p = await game(4); await p.E(`G.t=LV.n;wakas();0`); for (let i = 0; i < 100 && !await p.E(`BUF.budots&&BUF.budots.duration`); i++) await p.hold(100);
   await p.E(`while(G.ct<20)tick(1/30);music();0`); assert.ok(await p.E(`!!TRK.budots`)); await p.E(`tapos();0`); await p.hold(150); assert.equal(await p.E(`!!TRK.budots`), false);
   const n = await p.E(`(()=>{cr=4;world();reset();mode='play';G.t=LV.n;wakas();BUF.budots=now()+99;trOff('budots');let n=0;const o=budots;budots=(...a)=>{n++;return o(...a)};while(G.ct<20){tick(1/30);music()}budots=o;return n})()`); assert.ok(n > 0, 'beats ' + n); assert.deepEqual(p.errors, []); await p.close();
+});
+test('the dance party: the real budots during play, dancers in step, quiet when the DJ stops, own beat until the file is here', async () => {
+  const p = await game(4); const run = (ms, x) => p.evaluate(([ms, x]) => new Promise(ok => { let l = performance.now(), t0 = l; const f = () => { const q = performance.now(); __e(`CC.bt+=${(q - l) / 1000}*BPM/60*(G.dz?.6:1);${x};music();0`); l = q; q - t0 < ms ? setTimeout(f, 30) : ok() }; f() }), [ms, x]);
+  await run(1500, 'CC.loud=true'); const step = () => p.E(`(()=>{const e=((trPos('sayaw')*BPM/60-CC.bt+32)%64+64)%64-32;return Math.abs(e)})()`);
+  assert.ok(await p.E('!!TRK.sayaw')); assert.ok(await step() < .25, 'in step'); assert.equal(await p.E('BPM'), 140);
+  await run(2500, 'CC.loud=true;G.dz={}'); assert.ok(await step() < .25, 'in step when dizzy'); assert.equal(await p.E('TRK.sayaw.q.playbackRate.value'), Math.fround(.6)); await p.E('G.dz=null;0');
+  await p.E('window.s0=TRK.sayaw;CC.bt+=9;0'); await run(400, 'CC.loud=true'); assert.ok(await step() < .3, 'catches up after a jump'); assert.ok(await p.E('TRK.sayaw!=s0'));
+  await run(300, 'CC.loud=false'); assert.equal(await p.E('!!TRK.sayaw'), false, 'stops with the DJ');
+  assert.equal(await p.E(`(()=>{BUF.sayaw=now()+99;let n=0;const o=tone;CC.loud=true;const k=AC.createOscillator.bind(AC);AC.createOscillator=()=>{n++;return k()};CC.bt+=2;music();AC.createOscillator=k;return n>0})()`), true, 'own beat'); assert.deepEqual(p.errors, []); await p.close();
+  const q = await game(1); await q.E('music();0'); assert.equal(await q.E('BUF.sayaw===undefined&&BUF.budots===undefined'), true, 'only where people dance'); await q.close();
+});
+test('both budots loops: long enough, and the join is no bigger a step than the music around it', async () => {
+  const p = await game(4); await p.E(`G.t=LV.n;wakas();0`); for (let i = 0; i < 100 && !await p.E(`BUF.budots&&BUF.budots.duration`); i++) await p.hold(100);
+  for (const [n, long, e] of await p.E(`['budots','sayaw'].map(n=>{const b=BUF[n],x=b.getChannelData(0),r=b.sampleRate,a=Math.round(.2*r),z=Math.round((.2+TLEN(n))*r);let q=0;for(let i=-200;i<200;i++)q=Math.max(q,Math.abs(x[z+i+1]-x[z+i]),Math.abs(x[a+i+1]-x[a+i]));return[n,b.duration>.2+TLEN(n)+.03,Math.abs(x[a]-x[z-1])/q]})`)) { assert.ok(long, n); assert.ok(e <= 1.05, n + ' ' + e) } await p.close();
+});
+const shape = `(n=>{const b=BUF.tunog,x=b.getChannelData(0),r=b.sampleRate,[o,d]=CLP[n],s=x.subarray(Math.round((.2+clp0+o)*r),Math.round((.2+clp0+o+d)*r)),h=Math.round(.01*r),e=[];for(let i=0;i+h<=s.length;i+=h){let q=0;for(let j=i;j<i+h;j++)q+=s[j]*s[j];e.push(Math.sqrt(q/h))}return{d,e,top:e.indexOf(Math.max(...e))*.01}})`;
+test('throwing: a short swish that is loudest when the thing leaves her hand', async () => {
+  const p = await game(1); const q = await p.E(`${shape}('hagis')`); assert.ok(q.d < .25, 'short ' + q.d); assert.ok(Math.abs(.13 + q.top - await p.E('HIT.throw')) < .05, 'on time ' + q.top); await p.close();
+});
+test('banana: a slip and then a thud exactly when her back lands; the peel has its own soft sound', async () => {
+  const p = await game(1); const q = await p.E(`${shape}('bagsak')`); assert.ok(Math.abs(q.top - .455) < .05, 'thud at ' + q.top); assert.ok(Math.max(...q.e.slice(0, 40)) > Math.max(...q.e) * .15, 'something is heard while she slips'); assert.ok(await p.E('CLP.balat[1]') < .25); await p.close();
+});
+test('soft drink: opens, gulps while the can is at the mouth, a soft sigh of Mars, and never the old stock voice', async () => {
+  const p = await game(1); const q = await p.E(`${shape}('lata')`), m = (a, b) => Math.max(...q.e.slice(a * 100, b * 100));
+  assert.ok(q.d < 1.75, 'the old one was 2 s'); assert.ok(m(0, .3) > .02 && m(.4, .95) > .1, 'can and gulps'); assert.ok(m(1.15, 1.6) < m(.4, .95) * .5, 'the sigh is soft'); assert.ok(m(1.15, 1.6) > .01, 'and it is there');
+  // a breath has no pitch: nothing repeats itself between 80 and 400 times a second
+  const c = await p.E(`(()=>{const b=BUF.tunog,x=b.getChannelData(0),r=b.sampleRate,o=.2+clp0+CLP.lata[0];let hi=0;for(let t=1.2;t<1.5;t+=.05){const s=x.subarray(Math.round((o+t)*r),Math.round((o+t+.05)*r));let z=0;for(const v of s)z+=v*v;for(let k=Math.round(r/400);k<r/80;k++){let q=0;for(let i=0;i+k<s.length;i++)q+=s[i]*s[i+k];hi=Math.max(hi,q/z)}}return hi})()`); assert.ok(c < .5, 'no voice in it ' + c);
+  const l = await p.E(`LOG.length=0;G.soda=1;handAct('drink',drink);while(hand.act)handTick(1/30);LOG.join(' ')`); assert.equal(count(l, /^lata$/), 1, 'once: ' + l); await p.close();
 });
