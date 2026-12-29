@@ -100,6 +100,11 @@ test('breathing: silent when walking, breathes when running, faster and louder w
   assert.ok(count(await p.E(`tFar();P.sta=.2;tRun(2)`), /^(in|ou)/) >= 2, 'still panting after the run'); assert.equal(count(await p.E(`tFar();P.sta=1;tRun(2)`), /^(in|ou)/), 0, 'rested');
   await p.close();
 });
+test('frightened breathing: the rhythm of the recording, every breath used, louder and quicker when she is right behind', async () => {
+  const p = await game(0), m = await p.E(`(()=>{const o=clip,run=(d)=>{const L=[];let T=0;clip=(n,v,...a)=>{if(/^(in|ou)\\d$/.test(n))L.push([n,v,T]);return o(n,v,...a)};tFar();for(let i=0;i<8*60;i++){T=i/60;P.x=0;P.z=6;P.sta=1;P.wind=0;inp.mz=-1;inp.run=true;if(d){A.x=0;A.z=6+d;A.st='chase';A.stun=9;A.lost=0;G.dz=null;A.dg=0}hinga(1/60);P.run=P.mv=true}clip=o;const q=L.filter(x=>x[0][0]=='o');return{kinds:[...new Set(L.map(x=>x[0]))].sort().join(' '),beat:(q[q.length-1][2]-q[0][2])/(q.length-1),loud:Math.max(...L.map(x=>x[1])),turns:L.every((x,i)=>!i||x[0][0]!=L[i-1][0][0])}};return[run(0),run(12),run(2)]})()`), t = JSON.stringify(m);
+  for (const q of m) { assert.equal(q.kinds, 'in0 in1 in2 ou0 ou1 ou2 ou3', t); assert.ok(q.turns, 'in, out, in, out ' + t); assert.ok(q.beat > .42 && q.beat < .66, 'about two breaths a second ' + t) }
+  assert.ok(m[0].loud < m[1].loud || m[1].loud < m[2].loud, t); assert.ok(m[2].loud > m[0].loud * 2, 'louder with her behind ' + t); assert.ok(m[2].beat < m[0].beat - .03, 'quicker ' + t); await p.close();
+});
 test('out of breath: one long gasp, no other breath on top of it', async () => {
   const p = await game(0), l = await p.E(`tFar();P.sta=.02;tRun(2.5,i=>{P.x=0;P.z=6;inp.mz=-1;if(i<3)inp.run=true})`); assert.equal(count(l, /^hingal$/), 1, l); assert.equal(count(l.slice(l.indexOf('hingal')), /^(in|ou)/), 0, l); await p.close();
 });
