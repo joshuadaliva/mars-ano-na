@@ -30,8 +30,8 @@ test('no arm or hand goes into their own body, standing, waving, telling, pointi
 });
 
 test('faces: they blink, look at you, open their mouth when they talk, and look surprised when they find you', async () => {
-  const o = await run(`return ALL.map(([id,g])=>{g.position.set(0,0,0);g.rotation.y=0;const go=(q,n=50)=>{let open=0,lid=-9,x=0;for(let i=0;i<n;i++){kapit.buhay(g,i/30,1/30,q);open=Math.max(open,+(g.bb!='a'));lid=Math.max(lid,g.B.l1.rotation.x-g.B.l1.r0.x);x=g.hd.rotation.y}return{open,lid,x,brow:g.B.b1.position.y-g.B.b1.p0.y}};const a=go({},240),l=go({at:[2,1.4,3]}),r=go({at:[-2,1.4,3]}),k=go({talk:1}),s=go({mood:'gulat'});go({});return{id,blink:a.lid,quiet:a.open,talk:k.open,turn:l.x-r.x,brow:s.brow,oh:g.bb}})`);
-  for (const q of o) { assert.ok(q.blink > .7, JSON.stringify(q)); assert.equal(q.quiet, 0); assert.equal(q.talk, 1); assert.ok(q.turn > .4, JSON.stringify(q)); assert.ok(q.brow > .01, JSON.stringify(q)); assert.equal(q.oh, 'a') }
+  const o = await run(`return ALL.map(([id,g])=>{g.position.set(0,0,0);g.rotation.y=0;const go=(q,n=50)=>{let lid=-9,x=0;const open=new Set;for(let i=0;i<n;i++){kapit.buhay(g,i/30,1/30,q);open.add(g.bb);lid=Math.max(lid,g.B.l1.rotation.x-g.B.l1.r0.x);x=g.hd.rotation.y}return{open:[...open],lid,x,brow:g.B.b1.position.y-g.B.b1.p0.y}};const a=go({},240),l=go({at:[2,1.4,3]}),r=go({at:[-2,1.4,3]}),k=go({talk:1}),s=go({mood:'gulat'});const ga=go({mood:'galit'}),ta=go({mood:'tawa'}),oh=s.open.at(-1);go({});return{id,sad:ga.open.at(-1),ha:ta.open.at(-1),oh,blink:a.lid,quiet:a.open,talk:k.open,turn:l.x-r.x,brow:s.brow,rest:g.bb}})`);
+  for (const q of o) { assert.ok(q.blink > .7, JSON.stringify(q)); assert.deepEqual(q.quiet, ['ng']); assert.ok(q.talk.length >= 3, JSON.stringify(q)); assert.deepEqual([q.sad, q.ha, q.oh], ['si', 'ha', 'oh']); assert.ok(q.turn > .4, JSON.stringify(q)); assert.ok(q.brow > .01, JSON.stringify(q)); assert.equal(q.rest, 'ng') }
 });
 
 test('each one looks different, and the page has no errors', async () => {
