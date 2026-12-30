@@ -1448,6 +1448,7 @@ const mkSchool=()=>{const g=new T.Group(),main=batch(),out=batch(),gl=batch(),rf
     where:[['sa may kantina',0,-16],['sa Silid 1',-14.5,-4.3],['sa Silid 2',-14.5,4.3],['sa Silid 3',14.5,4.3],['sa aklatan',14.5,-4.3],['sa may bell',-7,-7.8],['sa hardin',-13,-15],['sa palaruan',13,-15.5],['sa may CR',-13,15],['sa may entablado',0,16],['sa may labasan',13,16],['sa may monumento',0,6.5],['sa may flagpole',0,-1]]}};
 /* round 4 is a carnival at night: a Ferris wheel you can ride, a dark horror house, and near the end a parade you can walk in */
 const perya=()=>pk()==3;
+const MULTO=[[13.6,.6],[16.9,-6.6]];   // where the two ghosts hang in the horror booth
 const mkPerya=()=>{const g=new T.Group(),main=batch(),out=batch(),gl=batch(),rf=batch(),S0=[],H=[],tags=[],BP=[];DK[3].add(g);const b=main,gm=new T.MeshBasicMaterial({vertexColors:true}),gm2=new T.MeshBasicMaterial({vertexColors:true,side:2});
   const so=(x,z,w,d,see,k)=>{const s={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,see,k};S0.push(s);return s},hd=(t,n,x,z,ox,oz,y,c='')=>{const h={t,n,x,z,ox,oz,y,c,u:0};H.push(h);return h},tag=(x,y,z,ry,w,h,bg,fg,lines,px)=>tags.push({x,y,z,ry,w,h,bg,fg,lines,px});
   const COL=['#ff4d7d','#ffd84d','#3fd0c9','#8f6bff','#ff8a3d'],WOOD='#8a5a30',WH='#fff4d6';
@@ -1488,7 +1489,7 @@ const mkPerya=()=>{const g=new T.Group(),main=batch(),out=batch(),gl=batch(),rf=
     b.box(14,.4,-6.9,1.9,.8,.8,'#4b2f24');b.box(14,.84,-6.9,2,.1,.9,'#6b4432');so(14,-6.9,1.9,.8,false,'kabaong');hd('mesa','ilalim ng kabaong',14,-6.9,14,-5.6,.6);
     for(let i=0;i<5;i++)b.box(11.1+i*.42,1.35,2.95,.4,2.7,.1,i%2?'#7a1f3a':'#93264a');so(11.95,3,2.1,.4,true,'kurtina');hd('cab','likod ng kurtina',11.95,3,11.95,1.7,1.45);
     b.cyl(17.7,.6,1.5,.48,.42,1.2,'#5a4632',0,0,0,12);b.cyl(17.7,.6,.4,.48,.42,1.2,'#4b3a28',0,0,0,12);so(17.7,.95,.95,2.1,true,'bariles');hd('cab','likod ng mga bariles',17.7,.95,16.5,.95,1.1,'likod');
-    for(const[x,z]of[[13.6,.6],[16.9,-6.6]]){b.put(new T.ConeGeometry(.42,1.5,9),'#f4f0ff',x,1.5,z,0,0,0,0);b.ball(x,2.2,z,.3,'#f4f0ff',9);for(const u of[-.1,.1])b.ball(x+u,2.24,z+.26,.06,'#0c0816',5)}}
+    for(const[x,z]of MULTO){b.put(new T.ConeGeometry(.42,1.5,9),'#f4f0ff',x,1.5,z,0,0,0,0);b.ball(x,2.2,z,.3,'#f4f0ff',9);for(const u of[-.1,.1])b.ball(x+u,2.24,z+.26,.06,'#0c0816',5)}}
   // ---- bump cars
   {const x=13.4,z=-14.7;b.box(x,.05,z,9.4,.1,7.4,'#3b4460');for(const u of[-4.6,4.6])for(const v of[-3.6,3.6]){b.cyl(x+u,1.7,z+v,.1,.1,3.4,'#ffd84d',0,0,0,8);so(x+u,z+v,.24,.24,false,'poste')}rf.box(x,3.45,z,9.8,.12,7.8,'#33285a');for(let i=0;i<14;i++){b.box(x-4.55+i*.7,3.3,z+3.86,.7,.42,.05,i%2?'#ff4d7d':WH);lamp(x-4.55+i*.7,3.05,z+3.9,i)}for(let i=0;i<11;i++){b.box(x-4.86,3.3,z-3.5+i*.7,.05,.42,.7,i%2?'#ff4d7d':WH);lamp(x-4.9,3.05,z-3.5+i*.7,i)}tag(x,3.95,z+3.9,0,3.8,.62,'#17324f','#ffd84d',['BUMP CAR'],420);
     b.box(x,.5,z-3.6,9,.18,.12,WH);b.box(x+4.6,.5,z,.12,.18,7,WH);so(x,z-3.6,9.2,.2,false,'riles');so(x+4.6,z,.2,7,false,'riles');for(const[v,w]of[[2.9,1.4],[-2.6,2]]){b.box(x-4.6,.5,z+v,.12,.18,w,WH);so(x-4.6,z+v,.2,w,false,'riles')}
@@ -1865,8 +1866,8 @@ const mmss=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;let shareText='';
 function stopInput(){inp.mx=inp.mz=0;inp.run=false;$('run').classList.remove('on');st.classList.remove('far');st.style.cssText='';inp.k={};inp.breath=inp.back=false;joy=look=null;lk.x=lk.y=inp.peek=0;held.clear();stick(0,0)}
 function face2(d){const a=P.yaw;A.x=P.x-Math.sin(a)*d;A.z=P.z-Math.cos(a)*d;A.yaw=a}
 // she needs an open spot in front of you: turn you to the nearest clear direction, or when you are cornered move the scene to the nearest open spot (a palusot puts you back)
-const LINES_=[[-13.6,-5.9,6.4,6.8],[6.4,13.1,-6.7,-6.3]];
-function roomAt(yaw){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);for(let d=.25;d<=2.9;d+=.13)for(let w=-.95;w<=.86;w+=.15){const x=P.x+fx*d+rx*w,z=P.z+fz*d+rz*w,mid=Math.abs(w)<.5&&d>.5;for(const q of solids)if((q.see||q.door||mid)&&!(q.sc&&q.open)&&!q.off&&x>q.x0-.04&&x<q.x1+.04&&z>q.z0-.04&&z<q.z1+.04)return d;if(at_==STR)for(const q of LINES_)if(x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])return d}return 3}
+const LINES_=[[-13.6,-5.9,6.4,6.8],[6.4,13.1,-6.7,-6.3]],MULTO_=MULTO.map(([x,z])=>[x-.4,x+.4,z-.4,z+.4]);   // clotheslines, and the ghosts hanging in the horror booth
+function roomAt(yaw){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);for(let d=.25;d<=2.9;d+=.13)for(let w=-.95;w<=.86;w+=.15){const x=P.x+fx*d+rx*w,z=P.z+fz*d+rz*w,mid=Math.abs(w)<.5&&d>.5;for(const q of solids)if((q.see||q.door||mid)&&!(q.sc&&q.open)&&!q.off&&x>q.x0-.04&&x<q.x1+.04&&z>q.z0-.04&&z<q.z1+.04)return d;const L=at_==STR?LINES_:perya()?MULTO_:null;if(L)for(const q of L)if(x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])return d}return 3}
 // as a giant her head is as high as the roofs of the stalls: is there one between you and her face?
 const bubong=(()=>{const rc=new T.Raycaster(),o=new T.Vector3(),v=new T.Vector3();return yaw=>{if(!G.sagad||!CC)return false;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),ms=[];DK[cr].traverseVisible(m=>{if(m.isMesh&&!m.isInstancedMesh&&!m.material.transparent)ms.push(m)});o.set(P.x,1.62,P.z);
   return[[0,2.35],[0,2.65],[-.38,2.65],[.38,2.65],[0,3]].some(q=>{v.set(P.x+fx*1.2-fz*q[0],q[1],P.z+fz*1.2+fx*q[0]).sub(o);rc.far=v.length()+.05;rc.set(o,v.normalize());return rc.intersectObjects(ms,false).length>0})}})();
