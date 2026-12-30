@@ -17,7 +17,8 @@ Then open the address it shows.
 - `index.html`: the whole game
 - `lib/`: three.js r147, the 3D library
 - `fonts/`: Bowlby One and Barlow Semi Condensed
-- `img/`: the logo picture on the loading screen
+- `img/`: the logo picture on the loading screen and the icons
+- `site.webmanifest`: lets a phone add the game to its Home Screen and open it in full screen
 - `tests/`: automatic checks, not needed to play
 
 ## Tests
