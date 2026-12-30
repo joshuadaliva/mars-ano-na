@@ -31,6 +31,6 @@ test('hiding in a line: they make room, and step back after', async () => {
 });
 
 test('the man at the carnival plays: his hand strums, he sways, and he keeps his spot', async () => {
-  const o = await run(`const h=PY.harana,a=[];let y=0;for(let i=0;i<240;i++){T0+=1/60;PY.draw();a.push(h.a[0]);y=Math.max(y,Math.abs(h.rz))}cam.position.set(-6,1.6,11.4);cam.rotation.set(0,Math.atan2(-1.5,3),0);cam.updateMatrixWorld();return{w:Math.max(...a)-Math.min(...a),y,at:[h.x,h.z],n:count(),b:!!solids.some(s=>s.x0<h.x&&s.x1>h.x&&s.z0<h.z&&s.z1>h.z)}`, 3);
+  const o = await run(`const h=PY.harana,a=[];let y=0;for(let i=0;i<240;i++){T0+=1/60;PY.draw();a.push(h.e[0]);y=Math.max(y,Math.abs(h.rz))}cam.position.set(-6,1.6,11.4);cam.rotation.set(0,Math.atan2(-1.5,3),0);cam.updateMatrixWorld();return{w:Math.max(...a)-Math.min(...a),y,at:[h.x,h.z],n:count(),b:!!solids.some(s=>s.x0<h.x&&s.x1>h.x&&s.z0<h.z&&s.z1>h.z)}`, 3);
   assert.ok(o.w > .15 && o.w < .5, 'strum ' + o.w); assert.ok(o.y > .02 && o.y < .06); assert.deepEqual([o.at, o.n, o.b], [[-4.5, 8.4], 1, true]); assert.deepEqual(p.errors, []);
 });

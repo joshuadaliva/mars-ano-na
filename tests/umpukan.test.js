@@ -14,7 +14,7 @@ test('they stand on the ground, with a sensible height, and the far ones are lig
 });
 
 test('they talk: hands move, everyone gets a turn, and nobody leaves their place', async () => {
-  const o = await run(`const said=new Set(),at=MK.PP.map(m=>[m.x,m.z]);let far=0,turn=0;for(let i=0;i<60*20;i++){T0+=1/60;MK.draw();for(const[k,m]of MK.PP.entries()){if(m.a[0]<-.8)said.add(k);far=Math.max(far,hyp(m.x-at[k][0],m.z-at[k][1]));turn=Math.max(turn,Math.abs(m.ry-m.fy))}}return{said:said.size,far,turn}`);
+  const o = await run(`const said=new Set(),at=MK.PP.map(m=>[m.x,m.z]);let far=0,turn=0;for(let i=0;i<60*20;i++){T0+=1/60;MK.draw();for(const[k,m]of MK.PP.entries()){if(m.e[0]<-.8)said.add(k);far=Math.max(far,hyp(m.x-at[k][0],m.z-at[k][1]));turn=Math.max(turn,Math.abs(m.ry-m.fy))}}return{said:said.size,far,turn}`);
   assert.ok(o.said >= 14, 'spoke: ' + o.said); assert.equal(o.far, 0); assert.ok(o.turn > .15 && o.turn < .5, 'turn ' + o.turn);
 });
 
