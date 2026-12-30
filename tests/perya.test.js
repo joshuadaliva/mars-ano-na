@@ -205,6 +205,6 @@ test('home: the carnival shows behind the menu, upright and sideways, with her i
     assert.ok(Math.abs(o.x) < .9 && o.y > 0 && o.y < o.top, width + ' ' + JSON.stringify(o)); assert.equal(o.sk, true); assert.equal(o.cut, false); assert.deepEqual(o.b, ['Barangay', 'Palengke', 'Eskwelahan', 'Perya', 'Sayawan']); assert.deepEqual(q.errors, []); await q.context().close() }
 });
 test('speed: the carnival, parade included, is no heavier to draw than the street', async t => {
-  const one = r => run(`ren.setSize(740,360,false);if(cr==3){parada();G.ps=60;paraTick(1/60,1)}const c=[],k=[];for(const q of POINTS)for(let a=0;a<6;a++){cam.position.set(q[0],1.6,q[1]);cam.rotation.set(0,a*PI/3,0);cam.updateMatrixWorld();ren.render(sc,cam);c.push(ren.info.render.calls);k.push(ren.info.render.triangles)}const av=a=>a.reduce((x,y)=>x+y)/a.length;return{calls:av(c),tris:av(k)}`, r);
+  const one = r => run(`ren.setSize(740,360,false);if(cr==3){parada();G.ps=60;paraTick(1/60,1)}const c=[],k=[];for(const q of POINTS)for(let a=0;a<6;a++){cam.position.set(q[0],1.6,q[1]);cam.rotation.set(0,a*PI/3,0);cam.updateMatrixWorld();if(cr==3)PY.draw();ren.render(sc,cam);c.push(ren.info.render.calls);k.push(ren.info.render.triangles)}const av=a=>a.reduce((x,y)=>x+y)/a.length;return{calls:av(c),tris:av(k)}`, r);
   const m = await one(3), o = [await one(0)]; t.diagnostic(JSON.stringify({ m, o })); assert.ok(m.calls <= Math.min(...o.map(q => q.calls))); assert.ok(m.tris <= 1.1 * Math.max(...o.map(q => q.tris)));
 });

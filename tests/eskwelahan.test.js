@@ -12,7 +12,7 @@ const run = (code, r, l) => p.evaluate(q => __e(q), `(()=>{${START(r, l)}${code}
 /* the place */
 const ON = `const S0=[ci(P.x),cj(P.z)],seen=new Set([S0+'']),q=[S0];while(q.length){const[i,j]=q.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b,k=u+','+v;if(u<0||v<0||u>=GX||v>=GZ||blocked[v*GX+u]||seen.has(k))continue;seen.add(k);q.push([u,v])}}const on=(x,z)=>seen.has(ci(x)+','+cj(z));`;
 test('place: round 3 is the school, the street and the market keep their own, and a line of pupils never follows you out', async () => {
-  const o = await run(`const out=[];for(const k of[2,0,2,1,2,3,2,4,2]){cr=k;world();reset();out.push([k,town.visible,DK[1].visible,DK[2].visible,solids.length,hides.filter(hon).length,blocked.reduce((a,b)=>a+b,0),SK.lines.map(q=>q.on+''+q.m.visible+q.h.off).join()]);if(k==2){SK.lines.forEach(q=>SK.line(q,1));nav()}}return out`);
+  const o = await run(`const out=[];for(const k of[2,0,2,1,2,3,2,4,2]){cr=k;world();reset();out.push([k,town.visible,DK[1].visible,DK[2].visible,solids.length,hides.filter(hon).length,blocked.reduce((a,b)=>a+b,0),SK.lines.map(q=>q.on+''+q.who.every(m=>m.on)+q.h.off).join()]);if(k==2){SK.lines.forEach(q=>SK.line(q,1));nav()}}return out`);
   const f = {}; for (const q of o) { const k = q[0]; assert.equal(q[1], k == 0); assert.equal(q[2], k == 1); assert.equal(q[3], k == 2); if (k == 2) { assert.equal(q[7], Array(3).fill('0falsetrue').join()); if (f[k]) assert.deepEqual(q, f[k]); f[k] = q } }
 });
 for (const n of [0, 1]) test('place: ' + (n ? 'with the pupils in line, ' : '') + 'everything can be reached, nothing overlaps, nowhere to get stuck', async t => {
@@ -159,6 +159,6 @@ test('home: the school shows behind the menu, upright and sideways, with her in 
     assert.ok(Math.abs(o.x) < .9 && o.y > 0 && o.y < o.top, width + ' ' + JSON.stringify(o)); assert.equal(o.sk, true); assert.equal(o.cut, false); assert.deepEqual(o.b, ['Barangay', 'Palengke', 'Eskwelahan', 'Perya', 'Sayawan']); assert.deepEqual(q.errors, []); await q.context().close() }
 });
 test('speed: the school, pupils included, is no heavier to draw than the street', async t => {
-  const one = r => run(`ren.setSize(740,360,false);if(cr==2)SK.lines.forEach(q=>SK.line(q,1));const c=[],k=[];for(const q of POINTS)for(let a=0;a<6;a++){cam.position.set(q[0],1.6,q[1]);cam.rotation.set(0,a*PI/3,0);cam.updateMatrixWorld();ren.render(sc,cam);c.push(ren.info.render.calls);k.push(ren.info.render.triangles)}const av=a=>a.reduce((x,y)=>x+y)/a.length;return{calls:av(c),tris:av(k)}`, r);
+  const one = r => run(`ren.setSize(740,360,false);if(cr==2)SK.lines.forEach(q=>SK.line(q,1));const c=[],k=[];for(const q of POINTS)for(let a=0;a<6;a++){cam.position.set(q[0],1.6,q[1]);cam.rotation.set(0,a*PI/3,0);cam.updateMatrixWorld();if(cr==2)SK.draw();ren.render(sc,cam);c.push(ren.info.render.calls);k.push(ren.info.render.triangles)}const av=a=>a.reduce((x,y)=>x+y)/a.length;return{calls:av(c),tris:av(k)}`, r);
   const m = await one(2), o = [await one(0)]; t.diagnostic(JSON.stringify({ m, o })); assert.ok(m.calls <= Math.min(...o.map(q => q.calls))); assert.ok(m.tris <= Math.max(...o.map(q => q.tris)));
 });
