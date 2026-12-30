@@ -194,3 +194,7 @@ test('speed: the full party at night is no heavier to draw than the street', asy
   const one = r => run(`if(cr==4){night();step(30)}ren.setSize(740,360,false);const c=[],k=[];for(const q of POINTS)for(let a=0;a<6;a++){cam.position.set(q[0],1.6,q[1]);cam.rotation.set(0,a*PI/3,0);cam.updateMatrixWorld();if(cr==4)CC.draw();ren.render(sc,cam);c.push(ren.info.render.calls);k.push(ren.info.render.triangles)}const av=a=>a.reduce((x,y)=>x+y)/a.length;return{calls:av(c),tris:av(k),mt:Math.max(...k)}`, r);
   const m = await one(4), o = await one(0); t.diagnostic(JSON.stringify({ m, o })); assert.ok(m.calls <= o.calls); assert.ok(m.tris <= 1.1 * o.tris);
 });
+test('you can walk between the mango tree and the food table, from any side you come', async () => {
+  const o = await run(`reset();mode='play';hidden=null;let n=0,got=0;const go=(x,z,tx,tz)=>{P.x=x;P.z=z;push3();for(let i=0;i<200;i++){const ox=P.x,oz=P.z,dx=tx-P.x,dz=tz-P.z,d=hyp(dx,dz);if(d<.15)return true;P.x+=dx/d*.05;P.z+=dz/d*.05;push3();if(stuckIn(ox,oz)){P.x=ox;P.z=oz}}return false};for(let i=0;i<=8;i++){const a=-16.6+i*.12;for(const[x,z,tx,tz]of[[a,-8,-14.9,-11.6],[-14.9+i*.1,-11.9,-15.9,-8.4]]){n++;if(go(x,z,tx,tz))got++}}return{n,got}`);
+  assert.equal(o.got, o.n, JSON.stringify(o));
+});
