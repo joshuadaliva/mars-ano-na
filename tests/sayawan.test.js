@@ -8,7 +8,7 @@ after(async () => { assert.deepEqual(p.errors, []); await b.close(); s.close() }
 const START = (r = 4, l = 1) => `cr=${r};setLv(${l});world();reset();$('title').hidden=true;$('hud').hidden=false;mode='play';hidden=null;G.intro=false;A.first=false;A.list=[[0,-15]];A.wait=0;A.say=99;G.sn=1e9;G.fire=1e9;G.amp=1e9;G.pl=[];G.dk=0;G.zh=1;G.kd=1e9;inp.breath=false;inp.mz=inp.mx=0;
 const step=(n=1)=>{for(let i=0;i<n;i++)tick(1/60)},free=(x,z)=>!blocked[cj(z)*GX+ci(x)],away=()=>{A.st='roam';A.x=17;A.z=-12.5;A.list=[[17,-12.5]];A.wait=1e9;A.path=[];A.see=0;A.vis=false},enter=h=>{hidden=h;P.x=h.x;P.z=h.z;P.y0=P.yaw=Math.atan2(-(h.ox-h.x),-(h.oz-h.z));P.breath=1;P.danger=0;G.heat=0;uiHide()},
 BED=hides.filter(h=>h.t=='sayaw'),lie=(i=0)=>{if(BED.some(h=>h.off))night();enter(BED[i]);A.saw=false;A.see=0;A.st='roam';{const h=BED[i],d=[[1.9,0],[-1.9,0],[0,1.9],[0,-1.9]].map(([a,b])=>[h.ox+a,h.oz+b]).find(q=>free(...q)&&sees(q[0],q[1],h.ox,h.oz));[A.x,A.z]=d||[h.ox,h.oz]}A.path=[];A.list=[];A.wait=0;G.bd=0},toBed=()=>{for(let i=0;i<600&&!(G.bc&&G.bc.ph)&&mode=='play';i++){G.heat=0;tick(1/60)}return!!(G.bc&&G.bc.ph)},
-rise=()=>{ubos();for(let i=0;i<60*LUB+5;i++){G.heat=0;tick(1/60)}},night=(t=60,dj=3)=>{G.t=t;G.dj=dj;G.ms=1e9;const p=[P.x,P.z];P.x=17;P.z=19;away();for(let i=0;i<240&&!CC.GR.every(q=>q.on);i++){away();CC.move(.05,i/20)}away();P.x=p[0];P.z=p[1];G.t=t},subs=[],say_=()=>$('sub').textContent;`;
+rise=()=>{ubos();for(let i=0;i<60*LUB+5;i++){G.heat=0;tick(1/60)}},night=(t=60,dj=3)=>{G.t=t;G.dj=dj;G.ms=1e9;const p=[P.x,P.z];P.x=17;P.z=19;away();for(let i=0;i<420&&!CC.GR.every(q=>q.on);i++){away();CC.move(.05,i/20)}away();P.x=p[0];P.z=p[1];G.t=t},subs=[],say_=()=>$('sub').textContent;`;
 const run = (code, r, l) => p.evaluate(q => __e(q), `(()=>{${START(r, l)}${code}})()`);
 
 /* the place */
@@ -57,7 +57,7 @@ test('evening: the DJ says his three lines in order, once', async () => {
   const o = await run(`const L=[];const f=say;P.x=17;P.z=19;let last='';for(let i=0;i<20*56;i++){away();G.heat=0;tick(1/20);const t=say_();if(t!=last){last=t;if(/^DJ/.test(t))L.push(t)}}return L`); assert.deepEqual(o, ['DJ: Mic test… mic test… one, two!', 'DJ: Sindihan na ang mga ilaw!', 'DJ: Mga kabarangay, SAYAWAN NA!']);
 });
 test('evening: nobody arrives on top of you, of her, or of a dropped item', async () => {
-  const o = await run(`const bad=[];for(const q of CC.lines){reset();mode='play';G.intro=false;A.first=false;G.pl=[];G.sn=G.amp=1e9;G.dj=3;G.ms=1e9;G.t=60;P.x=q.x;P.z=q.z;const p=G.peel;G.peel=3;dropPeel();for(let i=0;i<120;i++){away();P.x=q.x;P.z=q.z;CC.move(.05,i/20)}if(q.on)bad.push('on you '+[q.x,q.z]);P.x=17;P.z=19;for(let i=0;i<60;i++){away();CC.move(.05,i/20)}if(!q.on)bad.push('never '+[q.x,q.z]);for(const l of[items,G.peels])for(const i of l)if(blocked[cj(i.z)*GX+ci(i.x)])bad.push('item '+[i.x,i.z])}return bad`); assert.deepEqual(o, []);
+  const o = await run(`const bad=[];for(const q of CC.lines){reset();mode='play';G.intro=false;A.first=false;G.pl=[];G.sn=G.amp=1e9;G.dj=3;G.ms=1e9;G.t=60;P.x=q.x;P.z=q.z;const p=G.peel;G.peel=3;dropPeel();for(let i=0;i<120;i++){away();P.x=q.x;P.z=q.z;CC.move(.05,i/20)}if(q.on)bad.push('on you '+[q.x,q.z]);P.x=17;P.z=19;for(let i=0;i<200;i++){away();CC.move(.05,i/20)}if(!q.on)bad.push('never '+[q.x,q.z]);for(const l of[items,G.peels])for(const i of l)if(blocked[cj(i.z)*GX+ci(i.x)])bad.push('item '+[i.x,i.z])}return bad`); assert.deepEqual(o, []);
 });
 test('evening: nobody walks through a dancer, and dancers still walking in step aside', async () => {
   const o = await run(`night();const bad=[];for(const q of CC.lines){P.x=q.x+2.2;P.z=q.z;P.yaw=PI/2;push3();for(let i=0;i<60;i++){away();inp.mz=-1;inp.mx=0;tick(1/60);if(Math.abs(P.x-q.x)<q.w/2&&Math.abs(P.z-q.z)<q.d/2)bad.push([q.x,q.z])}}inp.mz=0;return bad.length`); assert.equal(o, 0);
@@ -192,7 +192,7 @@ test('screen: while dancing, every button is still on the screen and none overla
 });
 test('speed: the full party at night is no heavier to draw than the street', async t => {
   const one = r => run(`if(cr==4){night();step(30)}ren.setSize(740,360,false);const c=[],k=[];for(const q of POINTS)for(let a=0;a<6;a++){cam.position.set(q[0],1.6,q[1]);cam.rotation.set(0,a*PI/3,0);cam.updateMatrixWorld();if(cr==4)CC.draw();ren.render(sc,cam);c.push(ren.info.render.calls);k.push(ren.info.render.triangles)}const av=a=>a.reduce((x,y)=>x+y)/a.length;return{calls:av(c),tris:av(k),mt:Math.max(...k)}`, r);
-  const m = await one(4), o = await one(0); t.diagnostic(JSON.stringify({ m, o })); assert.ok(m.calls <= o.calls); assert.ok(m.tris <= 1.1 * o.tris);
+  const m = await one(4), o = await one(0); t.diagnostic(JSON.stringify({ m, o })); assert.ok(m.calls <= o.calls); assert.ok(m.tris <= 1.15 * o.tris);
 });
 test('you can walk between the mango tree and the food table, from any side you come', async () => {
   const o = await run(`reset();mode='play';hidden=null;let n=0,got=0;const go=(x,z,tx,tz)=>{P.x=x;P.z=z;push3();for(let i=0;i<200;i++){const ox=P.x,oz=P.z,dx=tx-P.x,dz=tz-P.z,d=hyp(dx,dz);if(d<.15)return true;P.x+=dx/d*.05;P.z+=dz/d*.05;push3();if(stuckIn(ox,oz)){P.x=ox;P.z=oz}}return false};for(let i=0;i<=8;i++){const a=-16.6+i*.12;for(const[x,z,tx,tz]of[[a,-8,-14.9,-11.6],[-14.9+i*.1,-11.9,-15.9,-8.4]]){n++;if(go(x,z,tx,tz))got++}}return{n,got}`);

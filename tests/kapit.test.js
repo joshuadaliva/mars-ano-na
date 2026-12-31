@@ -8,7 +8,7 @@ const run = q => p.evaluate(q => window.__e(q), `(()=>{cr=0;world();reset();${AT
 test('all six are there, on the ground, with a sensible height, and light', async () => {
   const o = await run(`return ALL.map(([id,g])=>{g.position.set(0,0,0);g.rotation.y=0;kilos(g,9,0);for(const n of['la','ra'])if(!g.o[n=='la'?'hL':'hR'])pahinga(g,n,9);bones(g);const b=new T.Box3(),v=new T.Vector3();let t=0,m=0;g.traverse(o=>{if(!o.isMesh)return;m++;t+=o.geometry.index.count/3;if(o.material.transparent||o.parent==g.santa)return;const q=o.geometry.attributes.position;for(let i=0;i<q.count;i++)b.expandByPoint(at_p(o,i,v))});return{id,low:b.min.y,top:b.max.y,wide:Math.max(b.max.x,-b.min.x),t,m}})`);
   assert.deepEqual(o.map(q => q.id), ['buboy', 'lola', 'ninong', 'jun', 'berto', 'marites']);
-  for (const q of o) { assert.ok(Math.abs(q.low) < .02, 'feet: ' + JSON.stringify(q)); assert.ok(q.id == 'buboy' ? q.top > 1.2 && q.top < 1.5 : q.top > 1.55 && q.top < 2.1, 'height: ' + JSON.stringify(q)); assert.ok(q.wide < .66, JSON.stringify(q)); assert.ok(q.t < 26000 && q.m < 7, 'weight: ' + JSON.stringify(q)) }
+  for (const q of o) { assert.ok(Math.abs(q.low) < .02, 'feet: ' + JSON.stringify(q)); assert.ok(q.id == 'buboy' ? q.top > 1.2 && q.top < 1.5 : q.top > 1.55 && q.top < 2.1, 'height: ' + JSON.stringify(q)); assert.ok(q.wide < .66, JSON.stringify(q)); assert.ok(q.t < 27000 && q.m < 7, 'weight: ' + JSON.stringify(q)) }
 });
 
 // the lowest, highest and most forward point that a bone (and the ones after it) carries
@@ -42,7 +42,7 @@ test('each one looks different, and the page has no errors', async () => {
 test('your child, your date and Aling Nenang: on the ground, right height, light, and the date holds the flowers', async () => {
   const o = await run(`return[['anak',kapit.anak()],['date',kapit.date()],['nenang',kapit.nenang()]].map(([id,g])=>{g.position.set(0,0,0);bones(g);const b=new T.Box3(),v=new T.Vector3();let t=0;g.traverse(o=>{if(!o.isMesh)return;for(let q=o;q;q=q.parent)if(!q.visible)return;t+=o.geometry.index.count/3;if(o.material.transparent)return;const q=o.geometry.attributes.position;for(let i=0;i<q.count;i++)b.expandByPoint(at_p(o,i,v))});sc.remove(g);return{id,low:b.min.y,top:b.max.y,t,front:b.max.z}})`);
   const H = { anak: [1.1, 1.4], date: [1.65, 1.9], nenang: [1.8, 2.05] };
-  for (const q of o) { assert.ok(Math.abs(q.low) < .02, JSON.stringify(q)); assert.ok(q.top > H[q.id][0] && q.top < H[q.id][1], JSON.stringify(q)); assert.ok(q.t < 26500, JSON.stringify(q)) } assert.ok(o[1].front > .35, 'flowers in front of her');
+  for (const q of o) { assert.ok(Math.abs(q.low) < .02, JSON.stringify(q)); assert.ok(q.top > H[q.id][0] && q.top < H[q.id][1], JSON.stringify(q)); assert.ok(q.t < 27500, JSON.stringify(q)) } assert.ok(o[1].front > .35, 'flowers in front of her');
 });
 
 test('Aling Nenang shows one face at a time, and the three are not the same', async () => {

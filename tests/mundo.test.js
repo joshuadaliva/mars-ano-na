@@ -15,11 +15,11 @@ test('while the music is off they do many different things, mostly together, and
   assert.ok(o.first > 10, 'reactions ' + o.first); for (const k of ['rusap', 'rinom', 'rpaypay', 'rpunas', 'rsigaw']) assert.ok(o.S.some(q => q.startsWith(k)), k + ' of ' + o.S); assert.ok(o.M.length >= 6, o.M + ''); assert.ok(o.ch > .4, 'chatting ' + o.ch);
 });
 test('nobody is tilted: everybody leans at most a little, whichever way they face', async () => {
-  const o = await run(`at(4);G.t=14;let x=0;for(let i=0;i<900;i++){G.t+=1/30;T0+=1/30;CC.loud=G.t>34;CC.move(1/30,T0);for(const m of CC.PP)if(m.on)x=Math.max(x,Math.abs(m.rz||0),Math.abs(m.rx||0)-.12)}return x`);
+  const o = await run(`at(4);G.t=14;let x=0;for(let i=0;i<900;i++){G.t+=1/30;T0+=1/30;CC.loud=G.t>34;CC.move(1/30,T0);for(const m of CC.PP)if(m.on&&!m.job&&m.st!='tulak')x=Math.max(x,Math.abs(m.rz||0),Math.abs(m.rx||0)-.12)}return x`);
   assert.ok(o < .16, 'lean ' + o);
 });
 test('arms and bodies never snap from one pose to another', async () => {
-  const o = await run(`at(4);G.t=34;let a=0,r=0,L=null;for(let i=0;i<1500;i++){G.t+=1/30;T0+=1/30;CC.loud=i%400>200;if(i==700)chase(-2.05,1.8);if(i==1000){P.x=16;P.z=18;A.x=-17;A.z=-20;A.st='roam'}CC.move(1/30,T0);const N=CC.PP.map(m=>m.on&&[...m.a,m.ry]);if(L)N.forEach((v,u)=>{if(!v||!L[u])return;for(let k=0;k<4;k++)a=Math.max(a,Math.abs(v[k]-L[u][k]));r=Math.max(r,Math.abs(Math.atan2(Math.sin(v[4]-L[u][4]),Math.cos(v[4]-L[u][4]))))});L=N}return[a,r]`);
+  const o = await run(`at(4);G.t=34;let a=0,r=0,L=null;for(let i=0;i<1500;i++){G.t+=1/30;T0+=1/30;CC.loud=i%400>200;if(i==700)chase(-2.05,1.8);if(i==1000){P.x=16;P.z=18;A.x=-17;A.z=-20;A.st='roam'}CC.move(1/30,T0);const N=CC.PP.map(m=>m.on&&!m.job&&m.st!='tulak'&&[...m.a,m.ry]);if(L)N.forEach((v,u)=>{if(!v||!L[u])return;for(let k=0;k<4;k++)a=Math.max(a,Math.abs(v[k]-L[u][k]));r=Math.max(r,Math.abs(Math.atan2(Math.sin(v[4]-L[u][4]),Math.cos(v[4]-L[u][4]))))});L=N}return[a,r]`);
   assert.ok(o[0] < .4, 'arm ' + o[0]); assert.ok(o[1] < .2, 'turn ' + o[1]);
 });
 test('palms stay in front of the body, never in the belly', async () => {

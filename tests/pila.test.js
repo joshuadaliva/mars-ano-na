@@ -21,8 +21,8 @@ test('they stand on the ground at a child\'s height, the statue on its stone, an
 });
 
 test('they sing: small moves only, the hand stays on the heart, and nobody leaves the line', async () => {
-  const o = await run(`all();let far=0,arm=0,turn=0,up=0,mv=new Set();const at=SK.PP.map(m=>[m.x,m.z,m.y]);for(let i=0;i<60*20;i++){T0+=1/60;SK.draw();SK.PP.forEach((m,k)=>{far=Math.max(far,hyp(m.x-at[k][0],m.z-at[k][1]));arm=Math.max(arm,...m.a.map(Math.abs));if(m.bato){if(m.y!=at[k][2]||m.rz||m.h[0])mv.add('bato')}else{turn=Math.max(turn,Math.abs(m.ry-m.fy));up=Math.max(up,m.y);if(Math.abs(m.ry-m.fy)>.3||m.y>.01)mv.add(k)}})}return{far,arm,turn,up,n:mv.size,bato:mv.has('bato')}`);
-  assert.equal(o.far, 0); assert.ok(o.arm < .15, 'arm ' + o.arm); assert.ok(o.turn > .5 && o.turn < 1, 'turn ' + o.turn); assert.ok(o.up > .01 && o.up < .05, 'up ' + o.up); assert.equal(o.n, 24); assert.ok(!o.bato);
+  const o = await run(`all();cam.position.set(0,1.6,1);let far=0,arm=0,turn=0,up=0,mv=new Set(),near=new Set();const at=SK.PP.map(m=>[m.x,m.z,m.y]);for(let i=0;i<60*20;i++){T0+=1/60;SK.draw();SK.PP.forEach((m,k)=>{far=Math.max(far,hyp(m.x-at[k][0],m.z-at[k][1]));if(!m.bato&&i>60&&i%9==0&&m.fr<8){const u=SK.kit.su[m.ty],q=palad(m,u,0),h=labas(m,[u.sx*.32,u.sy-.15,u.d*.8]);arm=Math.max(arm,hyp(q[0]-h[0],q[1]-h[1],q[2]-h[2]));near.add(k)}if(m.bato){if(m.y!=at[k][2]||m.rz||m.h[0])mv.add('bato')}else{turn=Math.max(turn,Math.abs(m.ry-m.fy));up=Math.max(up,m.y);if(Math.abs(m.ry-m.fy)>.3||m.y>.01)mv.add(k)}})}return{far,arm,turn,up,near:near.size,n:mv.size,bato:mv.has('bato')}`);
+  assert.equal(o.far, 0); assert.ok(o.near >= 6, 'near ' + o.near); assert.ok(o.arm < .16, 'hand from the heart ' + o.arm); assert.ok(o.turn > .5 && o.turn < 1, 'turn ' + o.turn); assert.ok(o.up > .01 && o.up < .05, 'up ' + o.up); assert.equal(o.n, 24); assert.ok(!o.bato);
 });
 
 test('hiding in a line: they make room, and step back after', async () => {
