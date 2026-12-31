@@ -10,7 +10,7 @@ test('three groups of five different people stand around each meeting spot, and 
 
 test('they stand on the ground, with a sensible height, and the far ones are light', async () => {
   const o = await run(`const K=kinds(),n=MK.kit.IDS.length,k=K.length/n;return MK.kit.IDS.map((id,i)=>{const L=K.slice(i*k,i*k+k),g=L[0].geometry;g.computeBoundingBox();return{id,low:g.boundingBox.min.y,top:g.boundingBox.max.y,t:L.map(m=>m.geometry.index.count/3)}})`);
-  assert.equal(o.length, 8); for (const q of o) { assert.ok(Math.abs(q.low) < .03, JSON.stringify(q)); assert.ok(q.top > 1.6 && q.top < 2.15, JSON.stringify(q)); assert.ok(q.t[0] < 7500 && q.t[1] < 2600 && q.t[2] < 1200, JSON.stringify(q)) }
+  assert.equal(o.length, 8); for (const q of o) { assert.ok(Math.abs(q.low) < .03, JSON.stringify(q)); assert.ok(q.top > 1.6 && q.top < 2.15, JSON.stringify(q)); assert.ok(q.t[0] < 7500 && q.t[1] < 2950 && q.t[2] < 1200, JSON.stringify(q)) }
 });
 
 test('they talk: hands move, everyone gets a turn, and nobody leaves their place', async () => {

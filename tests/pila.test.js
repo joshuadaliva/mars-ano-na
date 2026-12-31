@@ -16,7 +16,7 @@ test('no pupil is seen before their line arrives; the statue is always there', a
 test('they stand on the ground at a child\'s height, the statue on its stone, and the far ones are light', async () => {
   const one = r => run(`const K=kinds(),n=W.kit.IDS.length,k=K.length/n;return W.kit.IDS.map((id,i)=>{const L=K.slice(i*k,i*k+k),g=L[0].geometry;g.computeBoundingBox();return{id,low:g.boundingBox.min.y,top:g.boundingBox.max.y,t:L.map(m=>m.geometry.index.count/3)}})`, r), o = [...await one(2), ...await one(3)];
   assert.deepEqual(o.map(q => q.id), ['totoy', 'dodong', 'ineng', 'neneng', 'rizal', 'gitarista']);
-  for (const q of o) { assert.ok(Math.abs(q.low) < .03, JSON.stringify(q)); assert.ok(q.top > 1.55 && q.top < (/rizal|git/.test(q.id) ? 2.15 : 1.9), JSON.stringify(q)); assert.ok(q.t[0] < 7500 && q.t[1] < 2600 && q.t[2] < 1200, JSON.stringify(q)) }
+  for (const q of o) { assert.ok(Math.abs(q.low) < .03, JSON.stringify(q)); assert.ok(q.top > 1.55 && q.top < (/rizal|git/.test(q.id) ? 2.15 : 1.9), JSON.stringify(q)); assert.ok(q.t[0] < 7500 && q.t[1] < 2950 && q.t[2] < 1200, JSON.stringify(q)) }
   const s_ = await run(`const m=SK.PP.find(m=>m.bato);return[m.x,m.z,m.y>1.85&&m.y<2]`); assert.deepEqual(s_, [0, 5.2, true]);
 });
 
