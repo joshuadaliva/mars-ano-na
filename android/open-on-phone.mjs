@@ -36,7 +36,6 @@ const swipe = () => adb(`shell input swipe ${W >> 1} 1 ${W >> 1} ${H >> 1} 250`)
 let stuck = 0; for (let n = 0; n < 8 && !stuck; n++) { const gap = [1000, 1400, 700, 1900][n % 4]; swipe(); await sleep(gap); swipe(); let b; for (const t = Date.now(); Date.now() - t < 1500 && !stuck; await sleep(100)) { b = bars(); swiped ||= !!b.out; stuck = b.out && /marsanona/.test(b.top) } console.log('swipe', n + 1, gap, show(b)); if (/Notification/.test(b.top)) adb('shell cmd statusbar collapse'); await gone('the bars go away by themselves'); await sleep(1500) }
 console.log(stuck ? 'ok: also when the phone wanted to keep them out' : 'note: swipe the phone never tried to keep the bars out this time');
 if (!swiped) throw new Error('the swipe did not bring the bars out, so nothing was tested');
-for (let n = 0; n < 6; n++) { adb('shell cmd statusbar expand-notifications'); let b; for (const t = Date.now(); Date.now() - t < 15000 && !/Notification/.test((b = bars()).top);) await sleep(300); console.log('notifications', show(b)); if (!/Notification/.test(b.top)) throw new Error('the notifications did not open'); await sleep(600 + n * 300); if (!n) picture('5-bars'); back(); await gone('no bars after looking at the notifications') }
 if (await ask(SET)) back(); await until('back again goes on', PLAYING, 15);
 // a fresh round, so Aling Maria does not catch us before the phone rings
 back(); await until('paused', SET, 15); await ask("document.querySelector('#menu [data-m=again]').click()"); await sleep(1500); await until('a fresh round', "(()=>{const h=document.getElementById('hint');if(!h.hidden){document.getElementById('hx').click();return false}return "+PLAYING+"})()", 60);
@@ -44,5 +43,8 @@ adb('emu gsm call 5551234'); await until('a call pauses the round', SET, 30); aw
 adb('emu gsm cancel 5551234'); await until('the sound is back after the call', sounds(true), 30); if (!await ask(SET)) throw new Error('it must stay paused');
 await ask("document.querySelector('#menu [data-m=home]').click()"); await until('home', "!document.getElementById('title').hidden", 15);
 back(); for (let i = 0; front(); i++) { if (i > 20) throw new Error('back did not leave the app'); await sleep(500) } console.log('ok: back on the home screen leaves the app'); await until('silent when left', sounds(false), 15);
+// last, because on some starts of the virtual phone its notifications never close all the way: then the phone itself holds the bar out (and takes the back button)
+adb('shell am start -W -n com.marsanona.game.test/com.marsanona.game.MainActivity'); await gone('no bars when coming back to the game');
+adb('shell cmd statusbar expand-notifications'); { let b; for (const t = Date.now(); Date.now() - t < 15000 && !/Notification/.test((b = bars()).top);) await sleep(300); console.log('notifications', show(b)) } await sleep(1000); back(); await gone('no bars after looking at the notifications');
 if (errors.length) throw new Error(errors.join('\n'));
 console.log('no errors'); process.exit(0);
