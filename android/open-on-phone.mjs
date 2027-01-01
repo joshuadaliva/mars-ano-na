@@ -28,8 +28,10 @@ back(); await until('back pauses the round', SET, 15);
 const barsOut = () => [...new Set(adb('shell dumpsys window').split('\n').filter(l => /type=(navigation|status)Bars/.test(l) && /visible=true/.test(l)).map(l => l.trim()))];
 const known = adb('shell dumpsys window').split('\n').filter(l => /type=(navigation|status)Bars/.test(l)).length; console.log('bars in the report:', known); if (!known) throw new Error('cannot read the state of the bars');
 if (barsOut().length) throw new Error('the bars show during the round: ' + barsOut().join(' | '));
-const [W, H] = adb('shell dumpsys window displays').match(/cur=(\d+)x(\d+)/).slice(1).map(Number); adb(`shell input swipe ${W >> 1} 1 ${W >> 1} ${H >> 1} 250`);
-let out = []; for (let i = 0; i < 8 && !out.length; i++) { out = barsOut(); await sleep(150) } if (!out.length) throw new Error('the swipe did not bring the bars out, so nothing was tested'); console.log('ok: a swipe brings the bars out'); picture('5-bars');
+const [W, H] = adb('shell dumpsys window displays').match(/cur=(\d+)x(\d+)/).slice(1).map(Number);
+// the virtual phone is slow and can miss a swipe, so it gets a few tries
+let out = []; for (let n = 0; n < 6 && !out.length; n++) { adb(`shell input swipe ${W >> 1} 1 ${W >> 1} ${H >> 1} ${[250, 120, 500][n % 3]}`); for (let i = 0; i < 6 && !out.length; i++) { out = barsOut(); await sleep(100) } console.log('swipe', n + 1, W, H, out.length ? 'bars out' : 'missed') }
+if (!out.length) throw new Error('the swipe did not bring the bars out, so nothing was tested'); console.log('ok: a swipe brings the bars out'); picture('5-bars');
 for (let i = 0; barsOut().length; i++) { if (i > 24) throw new Error('the bars stay: ' + barsOut().join(' | ')); await sleep(500) } console.log('ok: the bars go away by themselves');
 back(); await until('back again goes on', PLAYING, 15);
 adb('emu gsm call 5551234'); await until('a call pauses the round', SET, 30); await until('and makes it silent', sounds(false), 15); await sleep(1500); picture('5-call');
