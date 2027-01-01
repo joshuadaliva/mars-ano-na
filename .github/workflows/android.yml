@@ -81,7 +81,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash android/open-on-phone.sh && node android/update-on-phone.mjs
+          script: bash android/open-on-phone.sh; a=$?; node android/update-on-phone.mjs && exit $a
       - uses: actions/upload-artifact@v4
         if: always()
         with:
