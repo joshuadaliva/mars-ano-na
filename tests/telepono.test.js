@@ -36,3 +36,9 @@ test('a call in the story or an ending: it stands still until a tap, or until th
 test('a call before the first tap: the game opens without sound', () => using(async (E, p) => {
   await E('phoneSound(false);audio();0'); await p.waitForTimeout(300); assert.equal(await E('AC.state'), 'suspended');
 }));
+test('the name lets go of the keyboard: with Enter, when Settings closes, and when the keyboard is put away', async () => {
+  const p = await open(b, s.url, { tb: 5, width: 915, height: 412, phone: false }), E = q => p.evaluate(q => __e(q), q), on = () => E("document.activeElement==$('nm')");
+  await E("openSet();$('nm').focus();0"); assert.ok(await on()); await p.fill('#nm', 'Ana'); await p.keyboard.press('Enter'); assert.ok(!await on()); assert.equal(await E("$('nm').value"), 'Ana');
+  await E("$('nm').focus();0"); await p.setViewportSize({ width: 915, height: 160 }); await p.waitForTimeout(200); assert.ok(await on(), 'typing goes on while the keyboard is out'); await p.setViewportSize({ width: 915, height: 412 }); await p.waitForTimeout(200); assert.ok(!await on());
+  await E("$('nm').focus();0"); await E('shutSet();0'); await p.waitForTimeout(50); assert.ok(!await on()); assert.deepEqual(p.errors, []); await p.close();
+});
