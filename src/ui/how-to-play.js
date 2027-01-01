@@ -14,4 +14,5 @@ const ready=f=>{setPending(f);size()};
 
 export {
   go, ready, showHint,
+  hintBack,
 };

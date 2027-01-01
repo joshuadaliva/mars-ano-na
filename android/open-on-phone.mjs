@@ -1,4 +1,4 @@
-// Talks to the page inside the app (see open-on-phone.sh): waits for the loading screen, taps, starts a round.
+// Talks to the page inside the app (see open-on-phone.sh): plays a little, presses back, and gets a call.
 import { execSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 const sleep = ms => new Promise(ok => setTimeout(ok, ms));
@@ -11,6 +11,7 @@ const ask = async expression => { const r = await send('Runtime.evaluate', { exp
 const until = async (what, q, s = 120) => { for (const t = Date.now(); Date.now() - t < s * 1000; await sleep(500)) if (await ask(q)) return console.log('ok:', what); throw new Error('never happened: ' + what + ' | ' + await ask('document.body.innerText.slice(0,300)')) };
 const picture = n => writeFileSync(`pictures/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 1e8 }));
 await send('Runtime.enable');
+await ask("(()=>{const A=AudioContext;window.AudioContext=function(){return window.testSound=new A()}})()");
 await until('the game is loaded', "!!document.querySelector('#boot.tap')"); picture('1-loaded');
 await ask("document.getElementById('bpg').click()"); await until('the home screen is open', "!document.getElementById('boot')"); await sleep(1500); picture('2-home');
 await ask("document.getElementById('start').click()"); await until('the story plays', "!document.getElementById('story').hidden"); picture('3-story');
@@ -19,5 +20,13 @@ await until('the round has started', "!document.getElementById('hud').hidden"); 
 console.log('screen', await ask("JSON.stringify([innerWidth,innerHeight,screen.width,screen.height,Capacitor.isNativePlatform()])"));
 if (!await ask("innerWidth>innerHeight&&Capacitor.isNativePlatform()")) throw new Error('not landscape, or not inside the app');
 if (!await ask("document.getElementById('set').hidden")) throw new Error('the round was paused');
+const adb = c => execSync('adb ' + c).toString(), back = () => adb('shell input keyevent 4'), front = () => /topResumedActivity=.*marsanona/.test(adb('shell dumpsys activity activities'));
+const SET = "!document.getElementById('set').hidden", PLAYING = "document.getElementById('set').hidden&&!document.getElementById('hud').hidden&&document.getElementById('title').hidden";
+const sounds = on => `window.testSound&&testSound.state=='${on ? 'running' : 'suspended'}'`;
+back(); await until('back pauses the round', SET, 15); back(); await until('back again goes on', PLAYING, 15);
+adb('emu gsm call 5551234'); await until('a call pauses the round', SET, 30); await until('and makes it silent', sounds(false), 15); await sleep(1500); picture('5-call');
+adb('emu gsm cancel 5551234'); await until('the sound is back after the call', sounds(true), 30); if (!await ask(SET)) throw new Error('it must stay paused');
+await ask("document.querySelector('#menu [data-m=home]').click()"); await until('home', "!document.getElementById('title').hidden", 15);
+back(); for (let i = 0; front(); i++) { if (i > 20) throw new Error('back did not leave the app'); await sleep(500) } console.log('ok: back on the home screen leaves the app'); await until('silent when left', sounds(false), 15);
 if (errors.length) throw new Error(errors.join('\n'));
 console.log('no errors'); process.exit(0);

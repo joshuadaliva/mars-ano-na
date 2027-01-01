@@ -6,7 +6,7 @@ const fetchGameEarly = {
   transformIndexHtml: {
     order: 'post',
     handler(html, { bundle }) {
-      const game = Object.values(bundle || {}).find(f => f.type == 'chunk' && f.isDynamicEntry);
+      const game = Object.values(bundle || {}).find(f => f.type == 'chunk' && f.name == 'all');
       return game && [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: './' + game.fileName }, injectTo: 'head' }];
     }
   }

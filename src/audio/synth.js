@@ -1,12 +1,12 @@
 // The sound engine, and the sounds and music made with code.
 import {
-  BPM, budots, CC, clamp, court, cr, G, hidden, hyp, inH, mode, mus, musika, need_, P, pick, pk, R, TLEN, TRK, trOff,
-  trOn, trPos, trRate, trV, VN, vol,
+  BPM, budots, CC, clamp, court, cr, G, hidden, hyp, inH, mode, mus, musika, need_, P, pick, pk, quiet, R, TLEN, TRK,
+  trOff, trOn, trPos, trRate, trV, VN, vol,
 } from '../all.js';
 
 /* ---------- sound ---------- */
 let AC,mast,nz,gCh,gAm,gBeat,gRain,gPa,gPf;
-function audio(){if(AC){AC.resume&&AC.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{AC=new A()}catch(e){return}
+function audio(){if(AC){!quiet&&AC.resume&&AC.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{AC=new A()}catch(e){return}if(quiet)AC.suspend();
   const cp=AC.createDynamicsCompressor();cp.connect(AC.destination);const g=v=>{const n=AC.createGain();n.gain.value=v;n.connect(mast||cp);return n};mast=g(.8*vol);gCh=g(0);gRain=g(0);gAm=g(.5);gBeat=g(1);gPa=AC.createGain();gPa.gain.value=0;gPf=AC.createBiquadFilter();gPf.type='lowpass';gPf.frequency.value=9000;gPa.connect(gPf).connect(mast);
   nz=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
   for(const f of[55,55.6,82.6]){const o=AC.createOscillator(),k=AC.createGain();o.type='triangle';o.frequency.value=f;k.gain.value=.09;o.connect(k).connect(gAm);o.start()}

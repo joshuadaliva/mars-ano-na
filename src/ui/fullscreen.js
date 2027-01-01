@@ -25,4 +25,5 @@ addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('#start,
 
 export {
   fsGo,
+  inApp,
 };

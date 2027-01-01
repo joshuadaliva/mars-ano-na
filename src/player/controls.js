@@ -1,7 +1,7 @@
 // Joystick, touch, mouse and keyboard.
 import {
   $, AC, act, buzz, clamp, ctV, ed, edClose, findTarget, G, hidden, hyp, inp, iwas, lampKey, mode, note, P, pause,
-  pickItem, rot, sens, setTarget, shutSet, SW, swapItem, tapos, ui, useItem,
+  pickItem, quiet, rot, sens, setTarget, shutSet, SW, swapItem, tapos, ui, useItem,
 } from '../all.js';
 
 /* ---------- input ---------- */
@@ -37,8 +37,8 @@ for(const v of['pointerup','pointercancel'])addEventListener(v,e=>{held.delete(e
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k=='escape'&&!e.repeat){if(!$('scr').hidden){$('scr').hidden=true;return}if(ed){edClose();return}if(!$('set').hidden){shutSet();return}}if(mode=='sing'){if(k==' '||k=='e'){e.preventDefault();if(!e.repeat)note()}return}if(mode=='wakas'&&!e.repeat&&k=='escape')return tapos();if((mode=='story'||mode=='cut')&&!e.repeat&&[' ','enter','e','escape'].includes(k)&&document.activeElement!=$('skip')){e.preventDefault();return k=='escape'?$('skip').click():$('story').click()}if(mode!='play')return;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();inp.k[k]=true;if(e.repeat)return;if(k=='escape')return pause();if(k=='e'){setTarget(findTarget());act()}if(k=='f')lampKey();if(k=='q')swapItem();if(k=='x')useItem();if('1234'.includes(k)&&k)pickItem(k-1);if(k=='c')inp.back=true;if(k==' ')hidden?inp.breath=true:iwas()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();inp.k[k]=false;if(k==' ')inp.breath=false;if(k=='c')inp.back=false});addEventListener('blur',()=>{inp.k={}});addEventListener('contextmenu',e=>e.preventDefault());
 /* a phone may put the sound to sleep: any tap wakes it */
-for(const e of['touchend','click','keydown'])addEventListener(e,()=>{if(AC&&AC.state!='running'&&!document.hidden&&AC.resume)AC.resume()},true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();if(!AC)return;document.hidden?AC.suspend():AC.resume()});
+for(const e of['touchend','click','keydown'])addEventListener(e,()=>{if(AC&&!quiet&&AC.state!='running'&&!document.hidden&&AC.resume)AC.resume()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();if(!AC)return;document.hidden||quiet?AC.suspend():AC.resume()});
 
 // other files change these with a function, because an import can only be read
 function setJoy(v) { return joy = v }

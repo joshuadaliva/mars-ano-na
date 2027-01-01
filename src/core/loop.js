@@ -2,13 +2,13 @@
 import {
   $, A, abed, AC, angerTick, angerUI, animNena, at_, bab, bagUp, banner, BO, boy, bribe, burst, buzz, BX, BZ, calm,
   cam, candle, CC, chaseMix, clamp, clip, court, COV, coverFx, CWARM, desk, doors, draw, endShot, face, face2, feast,
-  findTarget, finish, fireTick, flash, flashC, fovB, G, gate, go, goal, guhit, hand, handTick, hangTick, hemi, hens,
-  henTick, hidden, hideInside, hk, holdUp, houses, HR, hyp, IC, inH, inp, items, iwUI, jog, kamayTawag, kapitbahay,
-  knockDone, lerp, LV, marites, marks, mini, mmss, mode, moon, MT, music, N, nd, nenaTick, nm, noise, now, npcs, P,
-  palusot, ph_, phases, PI, pickMesh, pk, playerTick, power, pr, PR, putFace, PY, R, rainTick, redE, ren, RIDE, riding,
-  S, say, sc, sceneTick, score, sees, setChaseMix, setFlash, setItems, setPrTo, setTarget, SH, short, shown, singTick,
-  size, slow, snack, solids, spawn, spot, stay, storyTick, SV, SW, tabing, target, TAWAG, tone, tootTick, torch, tulin,
-  twinkle, unaMuna, vLoad, vm, wakas, wakasTick, wallNear, warmUp,
+  findTarget, finish, fireTick, flash, flashC, fovB, G, gate, go, goal, guhit, hand, handTick, hangTick, frozen, hemi,
+  hens, henTick, hidden, hideInside, hk, holdUp, houses, HR, hyp, IC, inH, inp, items, iwUI, jog, kamayTawag,
+  kapitbahay, knockDone, lerp, LV, marites, marks, mini, mmss, mode, moon, MT, music, N, nd, nenaTick, nm, noise, now,
+  npcs, P, palusot, ph_, phases, PI, pickMesh, pk, playerTick, power, PR, pr, putFace, PY, R, rainTick, redE, ren,
+  RIDE, riding, S, say, sc, sceneTick, score, sees, setChaseMix, setFlash, setItems, setPrTo, setTarget, SH, short,
+  shown, singTick, size, slow, snack, solids, spawn, spot, stay, storyTick, SV, SW, tabing, target, TAWAG, tone,
+  tootTick, torch, tulin, twinkle, unaMuna, vLoad, vm, wakas, wakasTick, wallNear, warmUp,
 } from '../all.js';
 
 /* ---------- loop ---------- */
@@ -19,7 +19,7 @@ function frame(n){requestAnimationFrame(frame);if(ph_&&n-last<13.2)return;const 
   if(raw<.3&&mode=='play'){avg=lerp(avg,Math.min(raw*1000,80),.05);fr++;if(fr>40&&avg>23&&pr>PMIN){top_=pr-.1;setPr(Math.max(PMIN,pr-(avg>32?.3:.15)));avg=19}else if(fr>240&&avg<17.6&&pr<top_-.05)setPr(Math.min(top_,pr+.15));}
   draw();if(drawn<2&&++drawn==2){bootReady();setTimeout(warmUp,1800);const c=navigator.connection;if(!(c&&c.saveData))setTimeout(()=>{vLoad();unaMuna()},250)}
 }
-function tick(dt){if(gate)return;if(mode!='play')hideInside(false);dt=slow(dt);iwUI();T0+=dt;const t=T0;music();fireTick(dt);sceneTick(dt,t);bab.visible=!!(G.bb&&court()&&mode=='play');if(mode!='play'&&mode!='title'&&mode!='talk')rainTick(t);hemi.intensity+=face.intensity*.38;if(G.bo>0)hemi.intensity*=.45;if(G&&G.dk>.01&&mode=='play')hemi.intensity*=1-.5*G.dk;else if(G.pow>0)hemi.intensity+=.32;redE.visible=G.sagad&&!G.won||mode=='play'&&(G.bo>0||G.al>2);if(feast.visible)hemi.intensity=.7+flash*.2
+function tick(dt){if(gate||frozen)return;if(mode!='play')hideInside(false);dt=slow(dt);iwUI();T0+=dt;const t=T0;music();fireTick(dt);sceneTick(dt,t);bab.visible=!!(G.bb&&court()&&mode=='play');if(mode!='play'&&mode!='title'&&mode!='talk')rainTick(t);hemi.intensity+=face.intensity*.38;if(G.bo>0)hemi.intensity*=.45;if(G&&G.dk>.01&&mode=='play')hemi.intensity*=1-.5*G.dk;else if(G.pow>0)hemi.intensity+=.32;redE.visible=G.sagad&&!G.won||mode=='play'&&(G.bo>0||G.al>2);if(feast.visible)hemi.intensity=.7+flash*.2
   if(mode=='story')return storyTick(dt,t);if(mode=='wakas')return wakasTick(dt,t);
   if(mode=='cut'){G.ct+=dt;const k=clamp(G.ct/1.7,0,1),J=at_.cut||[1.6,9.6,-3.6,13,1.9,8.2,-.12,.1,.2,10.6,-4.2,13.2,1.45];A.x=lerp(J[0],J[2],k);A.z=lerp(J[1],J[3],k);A.yaw=k<1?Math.atan2(J[2]-J[0],J[3]-J[1]):J[13]??-PI/2;A.wait=0;animNena(t,k<1?hyp(J[2]-J[0],J[3]-J[1])/1.7:0);if(k>=1)kamayTawag(G.ct-1.7,t);cam.position.set(J[4]+G.ct*J[6],1.75,J[5]+G.ct*J[7]);cam.lookAt(lerp(J[8],J[10],k),J[12],lerp(J[9],J[11],k));if(!G.kn&&k>=1){G.kn=1;S.tawag(.8,-.3);$('hud').className='cine';$('hud').hidden=false;banner(TAWAG[pk()][0],1.3);$('banner').style.top='8%'}if(G.ban>0&&(G.ban-=dt)<=0)$('banner').style.opacity=0;if(G.ct>(G.cl||2.9))go();return}
   if(mode=='title'){power(true);twinkle(t);const wd=SW>SH;cam.position.set((wd?-2.3:1.1)+Math.sin(t*.25)*.3,1.35,wd?-8.3:-7.9);cam.rotation.set(wd?.05:-.17,(wd?-.02:.1)+Math.sin(t*.2)*.05,0);vm.visible=hand.visible=guhit.m.visible=false;A.x=-.2;A.z=-12.6;A.yaw=(wd?-.35:.18)+Math.sin(t*.5)*.2;if(at_.ttl){const q=at_.ttl[wd?'w':'h'];cam.position.set(q[0]+Math.sin(t*.25)*.3,q[1],q[2]);cam.lookAt(q[3]+Math.sin(t*.2)*.3,q[4],q[5]);A.x=q[6];A.z=q[7];A.yaw=q[8]+Math.sin(t*.5)*.2}A.st='roam';nm.ll.rotation.x=nm.rl.rotation.x=0;animNena(t,0);candle.position.set(1.4,1.7,-17);if((beat-=dt)<0){if(N.cover=='putukan')burst(1);else if(N.rain){setFlash(calm?.3:1);flashC.set(0xdfe9ff);if(AC)S.boom(.4,0)}beat=N.rain?4+R()*3:.7+R()*1.1}rainTick(t);return}
