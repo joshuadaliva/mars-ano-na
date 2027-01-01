@@ -23,14 +23,15 @@ if (!await ask("document.getElementById('set').hidden")) throw new Error('the ro
 const adb = c => execSync('adb ' + c).toString(), back = () => adb('shell input keyevent 4'), front = () => /topResumedActivity=.*marsanona/.test(adb('shell dumpsys activity activities'));
 const SET = "!document.getElementById('set').hidden", PLAYING = "document.getElementById('set').hidden&&!document.getElementById('hud').hidden&&document.getElementById('title').hidden";
 const sounds = on => `window.testSound&&testSound.state=='${on ? 'running' : 'suspended'}'`;
-// the phone's own bars: a swipe from the edge brings them out, then they must go away by themselves
+back(); await until('back pauses the round', SET, 15);
+// the phone's own bars (while the round is paused, so nobody gets caught): a swipe from the edge brings them out, then they must go away by themselves
 const barsOut = () => [...new Set(adb('shell dumpsys window').split('\n').filter(l => /type=(navigation|status)Bars/.test(l) && /visible=true/.test(l)).map(l => l.trim()))];
 const known = adb('shell dumpsys window').split('\n').filter(l => /type=(navigation|status)Bars/.test(l)).length; console.log('bars in the report:', known); if (!known) throw new Error('cannot read the state of the bars');
 if (barsOut().length) throw new Error('the bars show during the round: ' + barsOut().join(' | '));
 const [W, H] = adb('shell dumpsys window displays').match(/cur=(\d+)x(\d+)/).slice(1).map(Number); adb(`shell input swipe ${W >> 1} 1 ${W >> 1} ${H >> 1} 250`);
 let out = []; for (let i = 0; i < 8 && !out.length; i++) { out = barsOut(); await sleep(150) } if (!out.length) throw new Error('the swipe did not bring the bars out, so nothing was tested'); console.log('ok: a swipe brings the bars out'); picture('5-bars');
-for (let i = 0; barsOut().length; i++) { if (i > 24) throw new Error('the bars stay: ' + barsOut().join(' | ')); await sleep(500) } console.log('ok: the bars go away by themselves'); if (await ask(SET)) { await ask("document.querySelector('#setx').click()"); await sleep(500) }
-back(); await until('back pauses the round', SET, 15); back(); await until('back again goes on', PLAYING, 15);
+for (let i = 0; barsOut().length; i++) { if (i > 24) throw new Error('the bars stay: ' + barsOut().join(' | ')); await sleep(500) } console.log('ok: the bars go away by themselves');
+back(); await until('back again goes on', PLAYING, 15);
 adb('emu gsm call 5551234'); await until('a call pauses the round', SET, 30); await until('and makes it silent', sounds(false), 15); await sleep(1500); picture('5-call');
 adb('emu gsm cancel 5551234'); await until('the sound is back after the call', sounds(true), 30); if (!await ask(SET)) throw new Error('it must stay paused');
 await ask("document.querySelector('#menu [data-m=home]').click()"); await until('home', "!document.getElementById('title').hidden", 15);

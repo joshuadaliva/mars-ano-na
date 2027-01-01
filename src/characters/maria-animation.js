@@ -35,7 +35,7 @@ function hawakan(m){const a=m.la,h=a.h,it=m.it.visible?m.it:m.li,g=m.it.visible&
   if(g){const r=HAWAK[g[0]];a.hawak(g[0]);HX.set(...g[1]).applyQuaternion(it.quaternion);HZ.set(0,-1,0).addScaledVector(HX,HX.y).normalize();HX.multiplyScalar(a.s);HY.crossVectors(HZ,HX);h.quaternion.setFromRotationMatrix(HM.makeBasis(HX,HY,HZ));
     VH.set(0,-r-.014*KH,.078*KH).applyQuaternion(h.quaternion).add(h.position);HX.set(...g[2]).applyQuaternion(it.quaternion)}
   else{a.hawak('patag');HY.set(0,0,-1).applyQuaternion(it.quaternion);HZ.set(0,1,0).applyQuaternion(it.quaternion);HX.crossVectors(HY,HZ);h.quaternion.setFromRotationMatrix(HM.makeBasis(HX,HY,HZ));
-    VH.set(0,-.02*KH,.07*KH).applyQuaternion(h.quaternion).add(h.position);HX.set(0,it==m.li?-.08:-.12,it==m.li?-.016:.004).applyQuaternion(it.quaternion)}
+    VH.set(0,-.02*KH,.07*KH).applyQuaternion(h.quaternion).add(h.position);HX.set(0,it==m.li?-.08:-.05,it==m.li?-.016:.004).applyQuaternion(it.quaternion)}
   HP.copy(VH);HV.copy(HX);hawakAt(it);
   const k=A.stun>0&&A.sk;m.ra.hawak(k?k=='tired'?'patag':k=='pick'?'luwag':'bukas':mode=='caught'?'turo':A.st=='chase'&&!G.full||wRun?'kamao':'luwag')}
 function animNena(t0,v){const t=T0,m=nm,far=hyp(A.x-cam.position.x,A.z-cam.position.z),dt=clamp(T0-jT,0,.12);jT=T0;faceTick(T0);m.cone.visible=far>9&&pk()==0;nLamp.visible=nGl.visible=pk()==0;m.rotation.order='YXZ';
@@ -54,7 +54,7 @@ function animNena(t0,v){const t=T0,m=nm,far=hyp(A.x-cam.position.x,A.z-cam.posit
   const ls_=mode=='caught'||mode=='sing'||mode=='title';if(!ls_&&!(A.stun>0&&A.sk)){const c=A.st=='chase'&&!G.full,w=go?Math.sin(ph):0;
     if(cr==0){z.lx=c?-.3+w*.1:-.16+w*.05;z.lz=.06;z.lf=c?-.85:-.8}
     else if(cr==1){z.lx=.04+w*(c?.4:.16);z.lz=-.16;z.lf=-.12}
-    else if(cr==2){z.lx=-.4+w*(c?.2:.06);z.lz=.02;z.lf=-1.5}
+    else if(cr==2){z.lx=-.4+w*(c?.2:.06);z.lz=-.16;z.lf=-1.2}
     else if(cr==3){z.lx=c?-2.45+sw(17)*.35:-.1+w*.1;z.lz=c?-.3:-.42;z.lf=c?-.3:-1.5;if(c){z.rx_=-w;z.rf=-1.3}}
     else if(cr==4){z.lx=c?-.42+w*.05:-.38+sw(1.7)*.03;z.lz=.3;z.lf=-1.92}}
   const K=1-Math.exp(-dt*z.q);for(const k in z)if(k!='q')JT[k]=JT[k]==null||dt>.11?z[k]:JT[k]+(z[k]-JT[k])*K;const j=JT;
