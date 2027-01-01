@@ -26,13 +26,14 @@ const sounds = on => `window.testSound&&testSound.state=='${on ? 'running' : 'su
 back(); await until('back pauses the round', SET, 15);
 // the phone's own bars (while the round is paused, so nobody gets caught): a swipe from the edge brings them out, then they must go away by themselves
 const bars = () => { const d = adb('shell dumpsys window').split('\n').map(l => l.trim()), q = d.filter(l => /type=(navigation|status)Bars/.test(l)); if (!q.length) throw new Error('cannot read the state of the bars');
-  return { out: [...new Set(q.filter(l => /visible=true/.test(l)).map(l => l.match(/type=(\w+)/)[1]))].join(), top: (d.find(l => l.startsWith('mCurrentFocus=')) || '').replace(/.* /, ''), more: d.filter(l => /ShowingTransient/.test(l)).join(' ') } };
+  return { out: [...new Set(q.filter(l => /visible=true/.test(l)).map(l => l.match(/type=(\w+)/)[1]))].join(), top: (d.find(l => l.startsWith('mCurrentFocus=')) || '').replace(/.* /, ''), more: d.filter(l => /ransient/.test(l)).join(' ').slice(0, 200) } };
 const show = b => `[${b.out || 'no bars'} | on top: ${b.top} ${b.more}]`;
 const gone = async what => { let b; for (const t = Date.now(); Date.now() - t < 12000; await sleep(400)) if (!(b = bars()).out && /marsanona/.test(b.top)) return console.log('ok:', what, show(b)); throw new Error(what + ': never happened ' + show(b)) };
 await gone('no bars in the game');
 const [W, H] = adb('shell dumpsys window displays').match(/cur=(\d+)x(\d+)/).slice(1).map(Number); let swiped = false;
-// one swipe at a time: a second one while the bars are out would pull down the notifications
-for (let n = 1; n <= 5 && !swiped; n++) { adb(`shell input swipe ${W >> 1} 1 ${W >> 1} ${H >> 1} 250`); let b; for (let i = 0; i < 10 && !swiped; i++) { b = bars(); swiped = !!b.out; await sleep(100) } console.log('swipe', n, show(b)); if (/Notification/.test(b.top)) adb('shell cmd statusbar collapse'); await gone('the bars go away by themselves') }
+// swiping twice matters: with the second swipe the phone wants to keep the bars out
+const swipe = () => adb(`shell input swipe ${W >> 1} 1 ${W >> 1} ${H >> 1} 250`);
+for (let n = 1; n <= 5 && !swiped; n++) { swipe(); await sleep(400); swipe(); let b; for (let i = 0; i < 10 && !swiped; i++) { b = bars(); swiped = !!b.out; await sleep(100) } console.log('swipe', n, show(b)); if (/Notification/.test(b.top)) adb('shell cmd statusbar collapse'); await gone('the bars go away by themselves') }
 if (!swiped) throw new Error('the swipe did not bring the bars out, so nothing was tested');
 adb('shell cmd statusbar expand-notifications'); await sleep(2500); { const b = bars(); console.log('notifications', show(b)); if (/marsanona/.test(b.top)) throw new Error('the notifications did not open') } picture('5-bars'); adb('shell cmd statusbar collapse'); await gone('no bars after looking at the notifications');
 back(); await until('back again goes on', PLAYING, 15);
