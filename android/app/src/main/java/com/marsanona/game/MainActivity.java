@@ -2,7 +2,6 @@ package com.marsanona.game;
 
 import android.os.Bundle;
 import android.view.View;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -10,29 +9,30 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
-    private final Runnable hideAgain = this::hideBars;
+    private static final int CHECK_EVERY = 2500;
+    private final Runnable check = this::checkBars;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(PhoneSoundPlugin.class);
         super.onCreate(savedInstanceState);
         hideBars();
-        // A second swipe while the bars are out makes the phone keep them out. When that happens, hide them again after a moment.
-        View screen = getWindow().getDecorView();
-        ViewCompat.setOnApplyWindowInsetsListener(screen, (view, insets) -> {
-            view.removeCallbacks(hideAgain);
-            if (insets.isVisible(WindowInsetsCompat.Type.navigationBars()) || insets.isVisible(WindowInsetsCompat.Type.statusBars())) {
-                view.postDelayed(hideAgain, 2500);
-            }
-            return ViewCompat.onApplyWindowInsets(view, insets);
-        });
     }
 
-    // After a call, a notification or another app, the phone may have put its bars back.
+    // Gestures, notifications and calls can make the phone keep its bars out, and it does not always tell the app.
+    // So hide them each time the game comes to the front, and look again every moment while it is there.
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideBars();
+        getWindow().getDecorView().removeCallbacks(check);
+        if (hasFocus) checkBars();
+    }
+
+    private void checkBars() {
+        View screen = getWindow().getDecorView();
+        hideBars();
+        screen.removeCallbacks(check);
+        screen.postDelayed(check, CHECK_EVERY);
     }
 
     // The phone's own bars (back, home, clock) come out with a swipe from the edge, and go away again by themselves.

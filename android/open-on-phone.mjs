@@ -28,7 +28,7 @@ back(); await until('back pauses the round', SET, 15);
 const bars = () => { const d = adb('shell dumpsys window').split('\n').map(l => l.trim()), q = d.filter(l => /type=(navigation|status)Bars/.test(l)); if (!q.length) throw new Error('cannot read the state of the bars');
   return { out: [...new Set(q.filter(l => /visible=true/.test(l)).map(l => l.match(/type=(\w+)/)[1]))].join(), top: (d.find(l => l.startsWith('mCurrentFocus=')) || '').replace(/.* /, ''), more: d.filter(l => /ransient/.test(l)).join(' ').slice(0, 200) } };
 const show = b => `[${b.out || 'no bars'} | on top: ${b.top} ${b.more}]`;
-const gone = async what => { let b; for (const t = Date.now(); Date.now() - t < 12000; await sleep(400)) if (!(b = bars()).out && /marsanona/.test(b.top)) return console.log('ok:', what, show(b)); throw new Error(what + ': never happened ' + show(b)) };
+const gone = async what => { let b; for (const t = Date.now(); Date.now() - t < 12000; await sleep(400)) if (!(b = bars()).out && /marsanona/.test(b.top)) return console.log('ok:', what, show(b)); console.log('what the phone and the app think:\n' + [adb('shell dumpsys window'), adb('shell dumpsys activity com.marsanona.game.test')].map(d => [...new Set(d.split('\n').filter(l => /equestedVisible|InsetsSourceControl|navigationBars|ControlTarget/.test(l)).map(l => 'insets: ' + l.trim().slice(0, 260)))].join('\n')).join('\n--\n')); throw new Error(what + ': never happened ' + show(b)) };
 await gone('no bars in the game');
 const [W, H] = adb('shell dumpsys window displays').match(/cur=(\d+)x(\d+)/).slice(1).map(Number); let swiped = false;
 // swiping twice matters: with the second swipe the phone wants to keep the bars out
@@ -36,7 +36,7 @@ const swipe = () => adb(`shell input swipe ${W >> 1} 1 ${W >> 1} ${H >> 1} 250`)
 let stuck = 0; for (let n = 0; n < 8 && !stuck; n++) { const gap = [1000, 1400, 700, 1900][n % 4]; swipe(); await sleep(gap); swipe(); let b; for (const t = Date.now(); Date.now() - t < 1500 && !stuck; await sleep(100)) { b = bars(); swiped ||= !!b.out; stuck = b.out && /marsanona/.test(b.top) } console.log('swipe', n + 1, gap, show(b)); if (/Notification/.test(b.top)) adb('shell cmd statusbar collapse'); await gone('the bars go away by themselves'); await sleep(1500) }
 console.log(stuck ? 'ok: also when the phone wanted to keep them out' : 'note: swipe the phone never tried to keep the bars out this time');
 if (!swiped) throw new Error('the swipe did not bring the bars out, so nothing was tested');
-adb('shell cmd statusbar expand-notifications'); await sleep(2500); { const b = bars(); console.log('notifications', show(b)); if (/marsanona/.test(b.top)) throw new Error('the notifications did not open') } picture('5-bars'); adb('shell cmd statusbar collapse'); await gone('no bars after looking at the notifications');
+for (let n = 0; n < 6; n++) { adb('shell cmd statusbar expand-notifications'); await sleep(1200 + n * 400); const b = bars(); console.log('notifications', show(b)); if (/marsanona/.test(b.top)) throw new Error('the notifications did not open'); if (!n) picture('5-bars'); adb('shell cmd statusbar collapse'); await gone('no bars after looking at the notifications') }
 back(); await until('back again goes on', PLAYING, 15);
 // a fresh round, so Aling Maria does not catch us before the phone rings
 back(); await until('paused', SET, 15); await ask("document.querySelector('#menu [data-m=again]').click()"); await until('a fresh round', PLAYING, 60);
