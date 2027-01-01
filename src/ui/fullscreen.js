@@ -10,7 +10,7 @@ $('turned').onclick=()=>{setForce(true);size()};
 $('start').onclick=()=>{audio();ready(story)};
 /* ---------- full screen: hides the browser's bars and the taskbar. It is on unless you turn it off, and it comes back with every button that starts or continues a round ---------- */
 const DE=document.documentElement,fsReq=DE.requestFullscreen||DE.webkitRequestFullscreen,fsCan=!!fsReq&&(document.fullscreenEnabled??document.webkitFullscreenEnabled)!==false,fsMq=matchMedia('(display-mode:fullscreen)'),
- iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,fsApp=()=>navigator.standalone===true||!fsCan&&matchMedia('(display-mode:standalone)').matches,   // opened from the icon on the phone's home screen
+ iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,inApp=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),fsApp=()=>inApp||navigator.standalone===true||!fsCan&&matchMedia('(display-mode:standalone)').matches,   // inApp: the Android app, which is always full screen. fsApp: that, or opened from the icon on the phone's home screen
  fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,fsOn=()=>!!fsEl()||fsMq.matches||fsApp();
 let fsWant=load('nena-fs',1)!=0,fsNo=false,fsWas=false;
 function fsGo(land,ask){if(!fsWant)return;const side=()=>{if(land&&touch&&fsEl())try{const q=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');q&&q.catch&&q.catch(()=>{})}catch(e){}};if(fsOn())return side();if(!fsCan)return;

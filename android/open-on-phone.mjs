@@ -1,0 +1,23 @@
+// Talks to the page inside the app (see open-on-phone.sh): waits for the loading screen, taps, starts a round.
+import { execSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+const page = (await (await fetch('http://localhost:9222/json')).json()).find(p => p.type == 'page');
+const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no });
+let id = 0; const wait = new Map, errors = [];
+ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { wait.get(d.id)(d); wait.delete(d.id) } else if (d.method == 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text) };
+const send = (method, params = {}) => new Promise(ok => { wait.set(++id, ok); ws.send(JSON.stringify({ id, method, params })) });
+const ask = async expression => { const r = await send('Runtime.evaluate', { expression, returnByValue: true, userGesture: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails)); return r.result.result.value };
+const until = async (what, q, s = 120) => { for (const t = Date.now(); Date.now() - t < s * 1000; await sleep(500)) if (await ask(q)) return console.log('ok:', what); throw new Error('never happened: ' + what + ' | ' + await ask('document.body.innerText.slice(0,300)')) };
+const picture = n => writeFileSync(`pictures/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 1e8 }));
+await send('Runtime.enable');
+await until('the game is loaded', "!!document.querySelector('#boot.tap')"); picture('1-loaded');
+await ask("document.getElementById('bpg').click()"); await until('the home screen is open', "!document.getElementById('boot')"); await sleep(1500); picture('2-home');
+await ask("document.getElementById('start').click()"); await until('the story plays', "!document.getElementById('story').hidden"); picture('3-story');
+await ask("document.getElementById('skip').click()"); await until('how to play', "!document.getElementById('hint').hidden"); await ask("document.getElementById('hx').click()");
+await until('the round has started', "!document.getElementById('hud').hidden"); await sleep(6000); picture('4-round');
+console.log('screen', await ask("JSON.stringify([innerWidth,innerHeight,screen.width,screen.height,Capacitor.isNativePlatform()])"));
+if (!await ask("innerWidth>innerHeight&&Capacitor.isNativePlatform()")) throw new Error('not landscape, or not inside the app');
+if (!await ask("document.getElementById('set').hidden")) throw new Error('the round was paused');
+if (errors.length) throw new Error(errors.join('\n'));
+console.log('no errors'); process.exit(0);

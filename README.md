@@ -4,7 +4,7 @@ A first-person 3D hide-and-chase game set in a small Philippine barangay and its
 
 ## Play it on your computer
 
-You need [Node.js](https://nodejs.org) 20.19 or newer. In this folder, run:
+You need [Node.js](https://nodejs.org) 22.12 or newer. In this folder, run:
 
 ```
 npm install
@@ -31,7 +31,16 @@ Then open the address it shows. To try it on a phone, open the "Network" address
 - `src/ui/`: home screen, settings, score, minimap, messages
 - `src/styles/`: how the screens look
 - `public/`: files used as they are: three.js r147 (`lib/`), sounds (`snd/`), fonts, pictures and Aling Maria's 3D model (`models/`)
+- `android/`, `capacitor.config.json`: the Android app, which holds the same game
 - `tests/`: automatic checks, not needed to play
+
+## The Android app
+
+[Capacitor](https://capacitorjs.com) puts the built game inside an Android app. Nothing in the game is written twice.
+
+GitHub builds a test app (APK) after every push, see `.github/workflows/android.yml`. To get it: open **Actions** on GitHub, open the newest "Android test app" run, and download `mars-ano-na-test` at the bottom. It is a zip file with the APK inside. It needs no server and no internet to play.
+
+With Android Studio on your computer you can also run `npm run android` and open the `android` folder.
 
 ## Changing the code
 

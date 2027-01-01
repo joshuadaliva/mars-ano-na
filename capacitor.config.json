@@ -1,0 +1,9 @@
+{
+  "appId": "com.marsanona.game",
+  "appName": "Mars, Ano Na?",
+  "webDir": "dist",
+  "backgroundColor": "#3d1430",
+  "plugins": {
+    "SystemBars": { "hidden": true }
+  }
+}
