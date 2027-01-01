@@ -15,8 +15,8 @@ await ask("(()=>{const A=AudioContext;window.AudioContext=function(){return wind
 await until('the game is loaded', "!!document.querySelector('#boot.tap')"); picture('1-loaded');
 await ask("document.getElementById('bpg').click()"); await until('the home screen is open', "!document.getElementById('boot')"); await sleep(1500); picture('2-home');
 await ask("document.getElementById('start').click()"); await until('the story plays', "!document.getElementById('story').hidden"); picture('3-story');
-await ask("document.getElementById('skip').click()"); await until('how to play', "!document.getElementById('hint').hidden"); await ask("document.getElementById('hx').click()");
-await until('the round has started', "!document.getElementById('hud').hidden&&document.getElementById('hint').hidden&&document.getElementById('story').hidden"); await sleep(1500); picture('4-round');
+await ask("document.getElementById('skip').click()"); await until('how to play', "!document.getElementById('hint').hidden");
+await until('the round has started', "!document.getElementById('hud').hidden&&document.getElementById('story').hidden&&(document.getElementById('hint').hidden||(document.getElementById('hx').click(),false))"); await sleep(1500); picture('4-round');
 console.log('screen', await ask("JSON.stringify([innerWidth,innerHeight,screen.width,screen.height,Capacitor.isNativePlatform()])"));
 if (!await ask("innerWidth>innerHeight&&Capacitor.isNativePlatform()")) throw new Error('not landscape, or not inside the app');
 if (!await ask("document.getElementById('set').hidden")) throw new Error('the round was paused');
