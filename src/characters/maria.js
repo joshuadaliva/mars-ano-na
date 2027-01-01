@@ -1,7 +1,31 @@
 // Aling Maria: her 3D model and her faces.
 import {
-  $, blobT, canvasTex, G, glow, glowT, listT, LM, mode, ph_, PI, pick, R, sc, T,
+  $, blobT, canvasTex, G, glow, glowT, kapit, listT, LM, mode, ph_, PI, pick, R, sc, T,
 } from '../all.js';
+
+/* Her hands. The model ends in a lump, so it is cut at the wrist and gets the same hand with real fingers as everybody else.
+   a.h turns at the wrist and holds every shape; only one shows: a.hawak(name). s: the side of the thumb */
+const PULSO=-.203,KH=1.03;   // where the wrist is on the forearm, and the size of the hand
+// what she holds: how thick the grip is. The fingers close until they touch it
+const HAWAK={ilaw:.034,bayong:.013,tungkod:.02},baluktot_=r=>.088*KH/(2.85*(r+.013*KH));
+function maria_kamay(a,fore,s){
+  const g=fore.geometry,C=g.attributes.color,I=g.index.array,keep=[];let P=g.attributes.position,N=g.attributes.normal;
+  for(let i=0;i<I.length;i+=3)if([0,1,2].some(j=>P.getY(I[i+j])>PULSO+.006))keep.push(I[i],I[i+1],I[i+2]);
+  // the points of the old lump go too
+  {const ix=[...new Set(keep)],at=new Map(ix.map((v,i)=>[v,i])),only=q=>{const o=new Float32Array(ix.length*3);ix.forEach((v,i)=>{o[i*3]=q.getX(v);o[i*3+1]=q.getY(v);o[i*3+2]=q.getZ(v)});return new T.BufferAttribute(o,3)};P=only(P);N=only(N);keep.forEach((v,i)=>{keep[i]=at.get(v)})}
+  // the cut edge is made round and even, and sits just inside the ball
+  for(let i=0;i<P.count;i++)if(P.getY(i)<=PULSO+.006){const x=P.getX(i),z=P.getZ(i),l=Math.hypot(x,z)||1;P.setXYZ(i,x/l*.0415,PULSO+.002,z/l*.0415);N.setXYZ(i,x/l,0,z/l)}
+  // the end of the forearm is a ball, so the wrist stays closed when it bends
+  const b=new T.SphereGeometry(.0425,14,10),n=P.count,c=[C.getX(0),C.getY(0),C.getZ(0)],join=(x,y,dy)=>{const q=new Float32Array((n+y.count)*3);for(let i=0;i<n;i++){q[i*3]=x.getX(i);q[i*3+1]=x.getY(i);q[i*3+2]=x.getZ(i)}for(let i=0;i<y.count;i++){q[(n+i)*3]=y.getX(i);q[(n+i)*3+1]=y.getY(i)+dy;q[(n+i)*3+2]=y.getZ(i)}return new T.BufferAttribute(q,3)};
+  const f=new T.BufferGeometry(),col=new Float32Array((n+b.attributes.position.count)*3);for(let i=0;i<col.length;i++)col[i]=c[i%3];
+  f.setAttribute('position',join(P,b.attributes.position,PULSO+.004));f.setAttribute('normal',join(N,b.attributes.normal,0));f.setAttribute('color',new T.BufferAttribute(col,3));f.setIndex([...keep,...[...b.index.array].map(i=>i+n)]);fore.geometry=f;
+  const h=a.h=new T.Group(),L={};h.position.set(0,PULSO,0);a.f.add(h);
+  const shape=(k,o)=>{const q=kapit.kamay(KH,{s,wr:.041,...o}),col=new Float32Array(q.attributes.position.count*3);for(let i=0;i<col.length;i++)col[i]=c[i%3];q.setAttribute('color',new T.BufferAttribute(col,3));const m=L[k]=new T.Mesh(q,fore.material);m.visible=false;h.add(m)};
+  for(const k of['luwag','patag','bukas','turo'])shape(k,{g:k});shape('kamao',{g:'hawak',c:1.32});for(const k in HAWAK)shape(k,{g:'hawak',c:baluktot_(HAWAK[k])});
+  a.s=s;a.hawak=k=>{if(a.k===k)return;a.k=k;for(const q in L)L[q].visible=q==k};
+  // at rest the hand goes on where the forearm ends, with the palm to her body
+  a.q0=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,0,s),new T.Vector3(-s,0,0),new T.Vector3(0,-1,0)));h.quaternion.copy(a.q0);a.hawak('luwag');h.updateMatrix();a.hb=L.luwag.geometry.clone().applyMatrix4(h.matrix);a.hb.computeBoundingBox();
+}
 
 const nm=(()=>{const B=window.marsModel,g=new T.Group(),geo={};
   for(const e of [{"k":"skin","n":2314,"i":13872,"p":0,"m":13884,"c":20828,"x":27772},{"k":"hair","n":6852,"i":36636,"p":55516,"m":96628,"c":117184,"x":137740},{"k":"kun","n":126,"i":576,"p":211012,"m":211768,"c":212148,"x":212528},{"k":"eyes","n":701,"i":4104,"p":213680,"m":217888,"c":219992,"x":222096},{"k":"eyesM","n":881,"i":4968,"p":230304,"m":235592,"c":238236,"x":240880},{"k":"lidC","n":182,"i":840,"p":250816,"m":251908,"c":252456,"x":253004},{"k":"lidB","n":281,"i":1488,"p":254684,"m":256372,"c":257216,"x":258060},{"k":"lidM","n":182,"i":840,"p":261036,"m":262128,"c":262676,"x":263224},{"k":"browC","n":414,"i":2112,"p":264904,"m":267388,"c":268632,"x":269876},{"k":"browM","n":414,"i":2112,"p":274100,"m":276584,"c":277828,"x":279072},{"k":"mouF","n":111,"i":612,"p":283296,"m":283964,"c":284300,"x":284636},{"k":"mouT","n":256,"i":1308,"p":285860,"m":287396,"c":288164,"x":288932},{"k":"mouS","n":303,"i":1542,"p":291548,"m":293368,"c":294280,"x":295192},{"k":"mouG","n":264,"i":1338,"p":298276,"m":299860,"c":300652,"x":301444},{"k":"dress","n":742,"i":4020,"p":304120,"m":308572,"u":310800,"c":313768,"x":315996},{"k":"skirt","n":1375,"i":7704,"p":324036,"m":332288,"u":336416,"c":341916,"x":346044},{"k":"puff","n":348,"i":2064,"p":361452,"m":363540,"u":364584,"c":365976,"x":367020},{"k":"trim","n":276,"i":1644,"p":371148,"m":372804,"c":373632,"x":374460},{"k":"hem","n":220,"i":1320,"p":377748,"m":379068,"c":379728,"x":380388},{"k":"belt","n":332,"i":1956,"p":383028,"m":385020,"c":386016,"x":387012},{"k":"armL","n":314,"i":1872,"p":390924,"m":392808,"c":393752,"x":394696},{"k":"foreL","n":455,"i":2736,"p":398440,"m":401172,"c":402540,"x":403908},{"k":"armR","n":314,"i":1872,"p":409380,"m":411264,"c":412208,"x":413152},{"k":"foreR","n":467,"i":2832,"p":416896,"m":419700,"c":421104,"x":422508},{"k":"thigh","n":236,"i":1404,"p":428172,"m":429588,"c":430296,"x":431004},{"k":"shin","n":510,"i":2808,"p":433812,"m":436872,"c":438404,"x":439936}]) {const q=new T.BufferGeometry(),P=new Int16Array(B,e.p,e.n*3),V=new Float32Array(e.n*3);for(let i=0;i<V.length;i++)V[i]=P[i]/12000;q.setAttribute('position',new T.BufferAttribute(V,3));q.setAttribute('normal',new T.BufferAttribute(new Int8Array(B,e.m,e.n*3),3,true));if(e.c!=null)q.setAttribute('color',new T.BufferAttribute(new Uint8Array(B,e.c,e.n*3),3,true));if(e.u!=null){const U=new Int16Array(B,e.u,e.n*2),W2=new Float32Array(e.n*2);for(let i=0;i<W2.length;i++)W2[i]=U[i]/8000;q.setAttribute('uv',new T.BufferAttribute(W2,2))}q.setIndex(new T.BufferAttribute(new Uint16Array(B,e.x,e.i),1));geo[e.k]=q}
@@ -10,7 +34,7 @@ const nm=(()=>{const B=window.marsModel,g=new T.Group(),geo={};
   const cloth=canvasTex(512,512,c=>{c.scale(.5,.5);c.fillStyle='#8b3189';c.fillRect(0,0,1024,1024);const all=(x,y,f)=>{for(const a of[-1024,0,1024])for(const b of[-1024,0,1024]){c.save();c.translate(x+a,y+b);f();c.restore()}};for(let i=0;i<130;i++){const a=R()*7,k=pick(['#4a9a58','#74256f','#a344a0']);all(R()*1024,R()*1024,()=>{c.rotate(a);c.fillStyle=k;c.beginPath();c.ellipse(0,0,19,8,0,0,7);c.fill()})}for(let i=0;i<52;i++){const q=18+R()*13,k=pick(['#ff9cc0','#fff1d6','#ffd257','#ff6f88']);all((i%8+R()*.8)*128,((i/8|0)+R()*.8)*150,()=>{c.fillStyle=k;for(let j=0;j<5;j++){c.beginPath();c.arc(Math.cos(j*1.257)*q,Math.sin(j*1.257)*q,q*.78,0,7);c.fill()}c.fillStyle=k=='#ffd257'?'#d9742b':'#f6b92c';c.beginPath();c.arc(0,0,q*.5,0,7);c.fill()})}});cloth.wrapS=cloth.wrapT=T.RepeatWrapping;cloth.repeat.set(3,2.1);const cl=LM({map:cloth,vertexColors:true});
   const bd=g.bd=grp(g,0,0,0);g.sk=grp(bd,0,1.05,.015);for(const k of['skirt','hem','belt'])add(g.sk,k,k=='skirt'?cl:vc).position.set(0,-1.05,-.015);add(bd,'dress',cl);add(bd,'puff',cl);add(bd,'trim');
   const hd=g.hd=grp(bd,0,1.4225,.006);hd.scale.setScalar(.9);add(hd,'skin',skM);add(hd,'hair');/* the frown between her brows; gone when she smiles */g.kun=add(hd,'kun');g.skM=skM;g.fx={eyes:add(hd,'eyes'),eyesM:add(hd,'eyesM')};for(const k of['lidC','lidB','lidM','browC','browM','mouF','mouT','mouS','mouG'])g.fx[k]=add(hd,k);
-  const arm=(x,k)=>{const a=grp(bd,x,1.318,-.006);add(a,'arm'+k);const f=a.f=grp(a,0,-.258,0);add(f,'fore'+k);return a};g.la=arm(-.226,'L');g.ra=arm(.226,'R');
+  const arm=(x,k)=>{const a=grp(bd,x,1.318,-.006);add(a,'arm'+k);const f=a.f=grp(a,0,-.258,0);maria_kamay(a,add(f,'fore'+k),k=='L'?1:-1);return a};g.la=arm(-.226,'L');g.ra=arm(.226,'R');
   const leg=x=>{const a=grp(g,x,.825,0);add(a,'thigh');const f=a.f=grp(a,0,-.362,.004);const m=add(f,'shin');if(x<0)m.scale.x=-1;return a};g.ll=leg(-.104);g.rl=leg(.104);
   const nc=document.createElement('canvas');nc.width=432;nc.height=544;const nt=new T.CanvasTexture(nc);nt.anisotropy=ph_?4:8;g.note=(name,debt)=>{const c=nc.getContext('2d'),F=(px)=>c.font=`${px}px "Bowlby One",Impact,sans-serif`;c.setTransform(1,0,0,1,0,0);c.fillStyle='#fff7df';c.fillRect(0,0,432,544);c.strokeStyle='#b9cbe0';c.lineWidth=2;for(let y=150;y<540;y+=44){c.beginPath();c.moveTo(0,y);c.lineTo(432,y);c.stroke()}c.strokeStyle='#e8909a';c.beginPath();c.moveTo(34,100);c.lineTo(34,544);c.stroke();c.fillStyle='#d62839';c.fillRect(0,0,432,98);c.fillStyle='#fff';c.textAlign='center';F(58);c.fillText('LISTAHAN',216,70);
     const w=name.split(/\s+/),L=[''];for(const q of w){const t=L[L.length-1];if(t&&(t+' '+q).length>15&&L.length<2)L.push(q);else L[L.length-1]=t?t+' '+q:q}c.fillStyle='#1c2b45';L.forEach((q,i)=>{let z=48;do F(z--);while(c.measureText(q).width>366&&z>16);c.fillText(q,232,(L.length>1?166:188)+i*52)});
@@ -24,5 +48,5 @@ function faceTick(t){const tk=(G.sub>0&&$('sub').textContent.startsWith('Aling M
 const nLamp=new T.Mesh(new T.PlaneGeometry(4.4,6.5),new T.MeshBasicMaterial({map:glowT,color:0xffb765,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}));nLamp.rotation.x=-PI/2;nLamp.position.set(-.3,.07,3.3);nm.add(nLamp);
 
 export {
-  faceTick, nGl, nLamp, nm, putFace, setFace,
+  faceTick, HAWAK, KH, nGl, nLamp, nm, putFace, setFace,
 };

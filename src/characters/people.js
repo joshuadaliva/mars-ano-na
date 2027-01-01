@@ -45,7 +45,7 @@ const kapit=(()=>{let lv=1,raw=false;const D=(n,m)=>Math.max(m,Math.round(n*lv))
     {const A=[s*.0235*big,-.0055,.004],B=[s*.050*big,-.0125,.036],C=[s*.0615*big,-.017,.072],q=hi?[[0,.0165],[.16,.0172],[.34,.0160],[.5,.0142],[.64,.0142],[.8,.0132],[.91,.0104],[.97,.006],[1,.0004]]:[[0,.017],[.45,.016],[.86,.0125],[1,.0004]],pt=u=>[0,1,2].map(i=>(1-u)*(1-u)*A[i]+2*u*(1-u)*B[i]+u*u*C[i]);
      tube(q.map(([u,r])=>{const c0=pt(u),d=V(...[0,1,2].map(i=>2*(1-u)*(B[i]-A[i])+2*u*(C[i]-B[i]))).normalize(),n=V(0,1,0).addScaledVector(d,-d.y).normalize(),b=n.clone().cross(d);r*=big**.6;return a=>[0,1,2].map(i=>c0[i]+(b.getComponent(i)*Math.cos(a)+n.getComponent(i)*Math.sin(a))*r)}),S,5)}
     const G_=new T.BufferGeometry(),kam=[];for(let i=0;i<F_.length;i++)kam.push(P_[i*3],P_[i*3+1],P_[i*3+2],F_[i]);
-    if(!flat){const q={...HUGIS[h]};if(h=='hawak'&&o.r)q.c=Math.min(1.35,1.13-(o.r-.012)*9);for(let i=0;i<F_.length;i++){const v=P_.slice(i*3,i*3+3),n=N_.slice(i*3,i*3+3);baluktot(v,n,F_[i],q,k,s);for(let j=0;j<3;j++){P_[i*3+j]=v[j];N_[i*3+j]=n[j]}}}
+    if(!flat){const q={...HUGIS[h]};if(h=='hawak'&&o.r)q.c=Math.min(1.35,1.13-(o.r-.012)*9);if(o.c)q.c=o.c;for(let i=0;i<F_.length;i++){const v=P_.slice(i*3,i*3+3),n=N_.slice(i*3,i*3+3);baluktot(v,n,F_[i],q,k,s);for(let j=0;j<3;j++){P_[i*3+j]=v[j];N_[i*3+j]=n[j]}}}
     G_.setAttribute('position',new T.Float32BufferAttribute(P_,3));G_.setAttribute('normal',new T.Float32BufferAttribute(N_,3));G_.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(F_.length*2),2));G_.setAttribute('kam',new T.Float32BufferAttribute(kam,4));G_.setIndex(I);mesh(g,G_,c);return g},
    // where the side of the body is at a height y: a point (off the cloth by f), the way out and the way around. a: 0 is the front, 1.57 the left side
    gilid=(by,y,a,f=0)=>{let i=0;while(i<by.length-2&&by[i+1][0]<y)i++;const A=by[i],B=by[i+1],k=clamp((y-A[0])/(B[0]-A[0]),0,1),m=j=>lerp(A[j]||0,B[j]||0,k),q=u=>{const x=Math.sin(u),z=Math.cos(u),e=2/2.3;return V(Math.sign(x)*Math.abs(x)**e*m(1),y,Math.sign(z)*Math.abs(z)**e*m(2)+m(3)*(z>0?1:.3))},t=q(a+.06).sub(q(a-.06)).normalize(),n=V(-t.z,0,t.x);return[q(a).addScaledVector(n,f).toArray(),n.toArray(),t.toArray()]};
@@ -216,7 +216,9 @@ const kapit=(()=>{let lv=1,raw=false;const D=(n,m)=>Math.max(m,Math.round(n*lv))
   // a band around the hair, and an apron with its straps
   function ring_(H,c,y,f=1){const t=mesh(H.hd,new T.TorusGeometry(H.w*1.02,H.w*.085,D(6,3),D(30,8)),c);t.rotation.x=PI/2-.16;t.position.y=H.h*y;t.scale.set(H.Ry(y)*1.03*f,H.Ry(y)*.99*f,1.5)}
   function epron(g,c,rows,y){torso(g,rows,c,{e:3});if(lv>.25)for(const s of[-1,1])loft(g,[[s*.11,y,.18],[s*.115,y+.13,.08],[s*.095,y+.16,-.03]],[.013,.013,.013],c)}
-  return{siksik,TAO,MOOD,braso,abotK,kamao,lakad,hakbang,buhay,KAWAY,TURO,
+  return{siksik,TAO,
+    /* only the shape of a hand: fingers along z, the back up, the wrist at 0 */
+    kamay:(k,o)=>hand(new T.Group(),[0,0,0],[0,0,1],'#fff',k,{up:[0,1,0],...o}).children[0].geometry,MOOD,braso,abotK,kamao,lakad,hakbang,buhay,KAWAY,TURO,
   buboy:()=>make({skin:S1,hy:.98,sx:.15,sy:.715,ly:.4,lx:.075,leg:.05,arm:.04,sl:.45,hk:.85,fk:.95,neck:.052,shirt:stripes('#ffc93c','#f4a51c',5),ux:1,uy:1,sleeve:'#ffc93c',pants:'#2f6fb0',sho:.5,sole:'#d62839',hair:'#1d1512',
     body:[[.38,.135,.11],[.44,.155,.13,.012],[.54,.155,.13,.02],[.66,.15,.115,.005],[.74,.115,.085],[.775,.05,.05]],L:[[-.22,.56,-.01],[-.225,.42,.05]],R:[[.22,.56,-.01],[.225,.42,.05],0,{alt:['turo','bukas']}],lean:-.05,
     head:{w:.46,h:.46,jaw:.05,ear:.125,eye:{r:.125,y:-.02,lid:.2,k:1.2,x:.225},brow:{y:1.14,arch:.3,r:.024},nose:{r:.07,y:-.17},mouth:{open:.15,w:.17,y:-.24,curve:.05,gap:1}},do(H,g){hair.cap(H,'#2f8fd0','#1d1512');const w=mesh(g,new T.TorusGeometry(.1,.008,5,20),'#d62839');w.position.set(0,.722,.05);w.rotation.x=1.12;ball(g,'#fff3d6',0,.6,.155,.03,.024,.022)}}),
