@@ -1,7 +1,8 @@
 // Full screen: the browser's bars go away, on a laptop and on a phone, and there is a way in and a way out
 const { test, before, after } = require('node:test'), assert = require('node:assert'), { serve, launch, open, loaded, ready } = require('./helper');
 let s, b; before(async () => { s = await serve(); b = await launch() }); after(async () => { await b.close(); s.close() });
-const E = (p, q) => p.evaluate(q => __e(q), q), full = (p, v) => p.waitForFunction(v => !!document.fullscreenElement == v, v, { timeout: 5000 });
+const E = (p, q) => p.evaluate(q => __e(q), q), // the browser changes first and tells the game a moment later, so wait until the button shows it too
+  full = (p, v) => p.waitForFunction(v => !!document.fullscreenElement == v && document.getElementById('fsb').getAttribute('aria-pressed') == String(v), v, { timeout: 10000 });
 const using = async (o, f) => { const p = await open(b, s.url, { width: 1280, height: 720, phone: false, tb: 5, wait: false, ...o }); try { await f(p); assert.deepEqual(p.errors, []) } finally { await p.context().close() } };
 const PLAY = "$('title').hidden=true;hintOk=true;go()";
 const bare = async (o, init, f) => { const c = await b.newContext(o), p = await c.newPage(); await p.addInitScript(init); await p.goto(s.url); await ready(p); try { await f(p) } finally { await c.close() } };
