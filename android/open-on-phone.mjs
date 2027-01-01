@@ -33,10 +33,13 @@ await gone('no bars in the game');
 const [W, H] = adb('shell dumpsys window displays').match(/cur=(\d+)x(\d+)/).slice(1).map(Number); let swiped = false;
 // swiping twice matters: with the second swipe the phone wants to keep the bars out
 const swipe = () => adb(`shell input swipe ${W >> 1} 1 ${W >> 1} ${H >> 1} 250`);
-for (let n = 1; n <= 5 && !swiped; n++) { swipe(); await sleep(400); swipe(); let b; for (let i = 0; i < 10 && !swiped; i++) { b = bars(); swiped = !!b.out; await sleep(100) } console.log('swipe', n, show(b)); if (/Notification/.test(b.top)) adb('shell cmd statusbar collapse'); await gone('the bars go away by themselves') }
+let stuck = 0; for (let n = 0; n < 8 && !stuck; n++) { const gap = [1000, 1400, 700, 1900][n % 4]; swipe(); await sleep(gap); swipe(); let b; for (const t = Date.now(); Date.now() - t < 1500 && !stuck; await sleep(100)) { b = bars(); swiped ||= !!b.out; stuck = b.out && /marsanona/.test(b.top) } console.log('swipe', n + 1, gap, show(b)); if (/Notification/.test(b.top)) adb('shell cmd statusbar collapse'); await gone('the bars go away by themselves'); await sleep(1500) }
+console.log(stuck ? 'ok: also when the phone wanted to keep them out' : 'note: swipe the phone never tried to keep the bars out this time');
 if (!swiped) throw new Error('the swipe did not bring the bars out, so nothing was tested');
 adb('shell cmd statusbar expand-notifications'); await sleep(2500); { const b = bars(); console.log('notifications', show(b)); if (/marsanona/.test(b.top)) throw new Error('the notifications did not open') } picture('5-bars'); adb('shell cmd statusbar collapse'); await gone('no bars after looking at the notifications');
 back(); await until('back again goes on', PLAYING, 15);
+// a fresh round, so Aling Maria does not catch us before the phone rings
+back(); await until('paused', SET, 15); await ask("document.querySelector('#menu [data-m=again]').click()"); await until('a fresh round', PLAYING, 60);
 adb('emu gsm call 5551234'); await until('a call pauses the round', SET, 30); await until('and makes it silent', sounds(false), 15); await sleep(1500); picture('5-call');
 adb('emu gsm cancel 5551234'); await until('the sound is back after the call', sounds(true), 30); if (!await ask(SET)) throw new Error('it must stay paused');
 await ask("document.querySelector('#menu [data-m=home]').click()"); await until('home', "!document.getElementById('title').hidden", 15);
