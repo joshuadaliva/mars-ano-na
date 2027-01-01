@@ -8,7 +8,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode((System.getenv("BUILD_NUMBER") ?: "1").toInteger())   // every build needs a higher number; GitHub gives it
-        versionName "1.0"
+        versionName "1.1"   // one higher when the app itself changes and the game needs that: then also "needsApp" in package.json
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

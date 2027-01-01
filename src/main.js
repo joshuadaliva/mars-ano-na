@@ -27,7 +27,7 @@ async function run(){lib=model=0;try{await Promise.all([getModel().then(()=>mode
   setTimeout(async()=>{   // let the bar paint first: building blocks the page
     try{await import('./all.js')}catch(e){console.error(e);window.gameArrived?fail('Hindi mabuksan ang 3D sa phone o browser na ito.',()=>location.reload()):fail('Naputol ang pag-load ng laro.',()=>location.reload())}},80)}
 const iv=setInterval(draw,100);
-window.bootReady=()=>{state='done';built=1;draw();clearInterval(iv);B.classList.add('tap');$('bpx').hidden=true;$('bpg').hidden=$('bpn').hidden=false;
+window.bootReady=()=>{state='done';built=1;draw();clearInterval(iv);B.classList.add('tap');$('bpx').hidden=true;$('bpg').hidden=$('bpn').hidden=false;dispatchEvent(new Event('game-ready'));
   /* browsers allow no sound before the first tap or key: this tap opens the home screen together with its music */
   let gone=false;const enter=()=>{if(gone||!B.isConnected)return;gone=true;removeEventListener('keydown',key);window.gameSound();B.classList.add('out');setTimeout(()=>B.remove(),400)},key=e=>{if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!['Tab','Shift','Control','Alt','Meta','CapsLock','Escape'].includes(e.key)){e.preventDefault();enter()}};
   B.onclick=enter;addEventListener('keydown',key)};

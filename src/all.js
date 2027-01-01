@@ -67,5 +67,6 @@ export * from './ui/edit-buttons.js';
 export * from './ui/pause-menu.js';
 export * from './ui/score.js';
 export * from './ui/settings.js';
+export * from './ui/update.js';
 export * from './core/phone.js';
 export * from './start.js';

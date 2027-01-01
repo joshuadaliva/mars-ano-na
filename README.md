@@ -42,6 +42,18 @@ GitHub builds a test app (APK) after every push, see `.github/workflows/android.
 
 With Android Studio on your computer you can also run `npm run android` and open the `android` folder.
 
+## Live update
+
+The Android app gets a new version of the game without being installed again. It uses the free plugin [capacitor-updater](https://github.com/Cap-go/capacitor-updater); there is no account, and nothing is sent to Capgo.
+
+1. Something is merged into `main`. Vercel builds the website and, with `tools/make-update.mjs`, also packs the game: `update/game.zip` and `update/latest.json`.
+2. The app looks at `latest.json` when it opens. If there is something newer, the home screen offers it (`src/ui/update.js`).
+3. The plugin downloads the zip, checks it and opens it. If the new version does not show the home screen within a minute, the old one comes back.
+
+**A new install is only needed when the `android` folder, a plugin or `capacitor.config.json` changes.** If the game then needs that new app, raise `versionName` in `android/app/build.gradle` and `needsApp` in `package.json` to the same number. Older apps then say "May bagong app!" and do not take that update.
+
+`"must": true` in `package.json` takes away the "Mamaya na" button. Use it only for a big problem.
+
 ## Changing the code
 
 - Each file takes what it needs from `all.js`, and lists at the bottom what other files may use.

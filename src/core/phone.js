@@ -1,6 +1,6 @@
 // Inside the Android app: the phone's back button, and calls or other apps that need the sound.
 import {
-  $, AC, ed, edClose, hintBack, home, inApp, mode, pause, setMode, shutSet, tapos,
+  $, AC, ed, edClose, hintBack, home, inApp, mode, pause, setMode, shutSet, tapos, updBack,
 } from '../all.js';
 
 // quiet: a call, an alarm or another app has the sound. frozen: a story, song or ending stands still until you tap or the sound is back
@@ -10,6 +10,7 @@ let quiet=false,frozen=false,askSound=null;
 function goBack(){
   const open=id=>!$(id).hidden;
   if($('boot'))return false;
+  {const u=updBack();if(u!=null)return u}
   if(open('scr')){$('scr').hidden=true;return true}
   if(ed){edClose();return true}
   if(open('hint')){$('hint').hidden=true;if(!hintBack)home();return true}

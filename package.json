@@ -2,20 +2,27 @@
   "name": "mars-ano-na",
   "private": true,
   "type": "module",
+  "update": {
+    "needsApp": "1.1",
+    "must": false
+  },
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
     "android": "vite build && cap sync android",
+    "site": "vite build && node tools/make-update.mjs",
     "test": "npm --prefix tests test"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.2",
+    "fflate": "^0.8.4",
     "vite": "^8.4.6"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/app": "^9.0.3",
-    "@capacitor/core": "^9.2.1"
+    "@capacitor/core": "^9.2.1",
+    "@capgo/capacitor-updater": "^9.1.9"
   }
 }

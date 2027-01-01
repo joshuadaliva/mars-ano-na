@@ -4,6 +4,18 @@
   "webDir": "dist",
   "backgroundColor": "#3d1430",
   "plugins": {
-    "SystemBars": { "hidden": true }
+    "SystemBars": {
+      "hidden": true
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": "off",
+      "updateUrl": "",
+      "statsUrl": "",
+      "channelUrl": "",
+      "appReadyTimeout": 60000,
+      "builtinMinimum": false,
+      "disableJSLogging": true,
+      "allowSetDefaultChannel": false
+    }
   }
 }
