@@ -1,7 +1,7 @@
 // The recorded voices (snd/boses.bin): right line, right loudness, one at a time, and what happens when the file is late or missing.
 const { test, before, after } = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const { serve, launch, open } = require('./helper');
-const ROOT = process.env.GAME_ROOT || path.join(__dirname, '..');
+const { ROOT, source } = require('./helper');
 const pack = () => { const b = fs.readFileSync(path.join(ROOT, 'snd/boses.bin')), n = b.readUInt32LE(0); return { m: JSON.parse(b.subarray(4, 4 + n)), size: b.length - 4 - n, b, at: 4 + n } };
 let s, b; before(async () => { s = await serve(); b = await launch(['--autoplay-policy=no-user-gesture-required']) }); after(async () => { await b.close(); s.close() });
 // the phone's own voice is replaced by a list, so a test can see if it was used
@@ -16,7 +16,7 @@ test('the pack: every entry is a whole mp3, in order, with a sane length', () =>
 });
 
 test('the pack: every line in it is still a line of the game, and every person who speaks has one', async () => {
-  const p = await page(), src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\\'/g, "'"), { m } = pack(), names = new Set();
+  const p = await page(), src = source().replace(/\\'/g, "'"), { m } = pack(), names = new Set();
   for (const k in m) { const [w, t] = k.split('|'); names.add(w); if (t != 'MARS!') assert.ok(src.includes(t.replace(/^MARS(?=! YUNG UTANG MO!!!)/, '')), 'not in the game any more: ' + k) }
   const vo = await E(p, 'Object.keys(VO)');
   for (const w of names) assert.ok(w == 'Tagapagsalaysay' || vo.includes(w), w);
@@ -129,7 +129,7 @@ test('endings: a line waits for the one before it to finish, but never for long'
 });
 
 test('endings: no recorded line is longer than the time it gets', async () => {
-  const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), { m } = pack(); let q = null, n = 0;
+  const src = source(), { m } = pack(); let q = null, n = 0;
   for (const x of src.matchAll(/wSay\(([\d.]+),'([^']*)','((?:[^'\\]|\\.)*)'/g)) { const t = +x[1], k = x[2] + '|' + x[3].replace(/\\'/g, "'"); if (q && t > q.t && k != q.k && m[q.k]) { n++; assert.ok(m[q.k][2] < t - q.t + 1.2, q.k + ' ' + m[q.k][2] + ' s in ' + (t - q.t).toFixed(1)) } q = { t, k } }
   assert.ok(n >= 6);
 });
@@ -160,7 +160,7 @@ test('nothing is left without a voice: her lines in every place, the greetings a
 // ---- the voice of the story: there from the first word
 const start = (p, cr = 0) => p.evaluate(cr => { const E = q => __e(q); window.LOGV = []; E(`cr=${cr};world();0`); const t0 = performance.now(); let k = null, s = -1, v = null; const f = () => { const [m, i, n, sv] = E(`[mode,G.si,VN&&VN.k,!$('sv').hidden]`); if ((m == 'story' || m == 'cut') && i != s) { s = i; LOGV.push(['pic', i, (performance.now() - t0) / 1000]) } if (n && n != k) { k = n; LOGV.push(['say', i, (performance.now() - t0) / 1000, n]) } if (sv && !v) { v = 1; LOGV.push(['wait', i]) } setTimeout(f, 15) }; E('story();0'); f() }, cr);
 test('the pack: the story comes first, place by place, so it arrives first', () => {
-  const { m } = pack(), src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\\'/g, "'"), end = k => m[k][0] + m[k][1], K = Object.keys(m);
+  const { m } = pack(), src = source().replace(/\\'/g, "'"), end = k => m[k][0] + m[k][1], K = Object.keys(m);
   const f = K.findIndex(k => k.startsWith('Tagapagsalaysay|Disyembre 31')); assert.equal(f, 0); const last = K.filter(k => /^Tagapagsalaysay\|/.test(k)).pop(); assert.ok(end(last) < 450e3, 'story ends at ' + end(last)); assert.ok(end(K[2]) < 130e3, 'first place ' + end(K[2]));
 });
 test('voices start to download on the title screen, before any tap; not when the phone saves data', async () => {

@@ -1,0 +1,10 @@
+/* The order matters: a later file wins over an earlier one. */
+@import './fonts.css';
+@import './base.css';
+@import './loading.css';
+@import './menus.css';
+@import './hud.css';
+@import './talk-and-results.css';
+@import './story.css';
+@import './singing.css';
+@import './turn-phone.css';

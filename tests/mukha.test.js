@@ -1,7 +1,7 @@
 // Aling Maria's look: about 40, grumpy and a little scary, bun and three curlers
 const { test, before, after } = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const { serve, launch, open } = require('./helper');
-const ROOT = process.env.GAME_ROOT || path.join(__dirname, '..');
+const { ROOT, REPO } = require('./helper');
 let s, b, p; const ev = (q, g = p) => g.evaluate(q => __e(q), q);
 before(async () => { s = await serve(); b = await launch(); p = await open(b, s.url, { tb: 5 }); await ev(`window.requestAnimationFrame=()=>0;0`) });
 after(async () => { await b.close(); s.close() });
@@ -11,7 +11,7 @@ const COLORS = `(m=>{const c=m.geometry.attributes.color,o={};for(let i=0;i<c.co
 test('model: every part arrived whole, with the size the loading bar expects', async () => {
   const o = await ev(`(()=>{let n=0,bad=[];nm.traverse(m=>{if(!m.isMesh||!m.material.vertexColors||m.material.transparent||!m.geometry.index)return;n++;const a=m.geometry.attributes.position,x=m.geometry.index;for(let i=0;i<a.array.length;i++)if(!isFinite(a.array[i])||Math.abs(a.array[i])>3){bad.push('pos');break}for(let i=0;i<x.count;i++)if(x.getX(i)>=a.count){bad.push('idx');break}});return{n,bad}})()`);
   assert.ok(o.n > 25); assert.deepEqual(o.bad, []); assert.deepEqual(p.errors, []);
-  const h = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), m = h.match(/id="marsb" type="text\/plain">([^<]*)</)[1];
+  const h = fs.readFileSync(path.join(REPO, 'src/main.js'), 'utf8'), m = fs.readFileSync(path.join(ROOT, 'models/aling-maria.bin'));
   assert.equal(+h.match(/MODEL=(\d+)/)[1], m.length);
 });
 for (const f in FACES) test(`face "${f}": only its own pieces show, and none is hidden inside her head`, async () => {

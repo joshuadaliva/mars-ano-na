@@ -25,7 +25,7 @@ async function game(cr, { url = s.url, sounds = true } = {}) {
 const count = (l, re) => l.split(' ').filter(x => re.test(x)).length;
 
 test('files: all there, small, and before the first tap only the voices, the home music and the short sounds are fetched', async () => {
-  const d = path.join(process.env.GAME_ROOT || path.join(__dirname, '..'), 'snd'), f = fs.readdirSync(d);
+  const d = path.join(require('./helper').ROOT, 'snd'), f = fs.readdirSync(d);
   for (const n of ['tunog', 'kaba', 'habol', 'tago', 'budots', 'sayaw', 'videoke', 'hangin0', 'hangin1', 'hangin2', 'hangin3']) { assert.ok(f.includes(n + '.mp3'), n); assert.ok(fs.statSync(path.join(d, n + '.mp3')).size < 600e3, n + ' is small') }
   const q = await serve(), p = await open(b, q.url, { tb: 5 }); await p.waitForTimeout(3000);
   assert.deepEqual(Object.keys(q.hits).filter(x => /snd/.test(x)).sort(), ['/snd/boses.bin', '/snd/tago.mp3', '/snd/tunog.mp3']); assert.deepEqual(p.errors, []); await p.close(); q.close();

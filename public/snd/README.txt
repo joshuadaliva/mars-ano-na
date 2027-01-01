@@ -23,4 +23,4 @@ Other real recordings, cut and mixed for this game (tunog.mp3, hangin0-3.mp3):
   These may not be taken out of the game and shared as sounds on their own.
 The sigh after the soft drink is Mars's own recorded voice (ElevenLabs). The torotot, candy, pick-up, ding, ta-da and menu button sounds were made with code. So were the jeepney horn and the big pot Aling Maria calls you out with in rounds 2 and 5.
 
-tunog.mp3 holds every short sound; CLP in index.html says where each one starts. The click at its start marks the exact beginning.
+tunog.mp3 holds every short sound; CLP in src/audio/recorded.js says where each one starts. The click at its start marks the exact beginning.

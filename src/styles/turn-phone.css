@@ -1,0 +1,5 @@
+/* Asks you to turn the phone */
+#gate{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;background:#101c2cf7}
+#gate h2{font-size:34px}#gate p{margin:0;max-width:22em}
+#gate svg{width:150px;height:150px;animation:turn 2.4s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}

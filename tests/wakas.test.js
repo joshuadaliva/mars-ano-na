@@ -95,7 +95,7 @@ test('sayawan: the dancers leave the middle free for her, and go back to their o
   assert.ok(o.d > 3, 'nearest ' + o.d); assert.deepEqual([o.ch, o.back], [true, true]);
 });
 test('sayawan: Aling Nenang is the one at the gate; nobody is called Aling Baby and the cabinet is gone', async () => {
-  const src = require('fs').readFileSync(require('path').join(process.env.GAME_ROOT || require('path').join(__dirname, '..'), 'index.html'), 'utf8').split('\n').filter(l => l.length < 9000).join('\n');
+  const src = require('./helper').source().split('\n').filter(l => l.length < 9000).join('\n');
   assert.doesNotMatch(src, /Aling Baby|cabR|twistTick|KAPITAN/); assert.ok(await run(4, `return!!(VO['Aling Nenang']&&CO_['Aling Nenang']&&VO['Aling Nenang']!=VO['Aling Maria'])`));
 });
 

@@ -1,0 +1,14 @@
+{
+  "name": "mars-ano-na",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "npm --prefix tests test"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

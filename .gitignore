@@ -1,6 +1,10 @@
 # Dependencies
 node_modules
 
+# Made by "npm run build" and by the tests
+dist
+dist-test
+
 # Vercel
 .vercel
 

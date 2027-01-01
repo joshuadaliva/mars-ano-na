@@ -1,10 +1,10 @@
 const { test, before, after } = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), { serve, launch, open, ready, loaded } = require('./helper');
 let b; before(async () => { b = await launch() }); after(() => b.close());
-const LIB = '/lib/three.min.js', pct = p => p.evaluate(() => parseInt(document.getElementById('bpp')?.textContent ?? '100'));
+const LIB = '/lib/three.min.js', MODEL = '/models/aling-maria.bin', pct = p => p.evaluate(() => parseInt(document.getElementById('bpp')?.textContent ?? '100'));
 const using = async (o, f) => { const s = await serve(o); try { await f(s) } finally { for (const c of b.contexts()) await c.close(); s.close() } };
 const bad = p => p.waitForFunction(() => document.getElementById('bpx') && !document.getElementById('bpx').hidden, null, { timeout: 15000 });
 
-test('slow internet: the logo shows at once and the bar only moves forward', () => using({ slow: { '/index.html': 30000, [LIB]: 26000 } }, async s => {
+test('slow internet: the logo shows at once and the bar only moves forward', () => using({ slow: { [MODEL]: 12000, [LIB]: 26000 } }, async s => {
   const p = await open(b, s.url, { wait: false }); await p.waitForSelector('#boot h1', { timeout: 3000 });
   assert.match(await p.innerText('#boot h1'), /Mars,\s*Ano Na\?/); await p.waitForFunction(() => document.querySelector('#blg img').naturalWidth > 0);
   const seen = []; for (let i = 0; i < 200 && await p.$('#boot:not(.tap)'); i++) { seen.push(await pct(p)); await p.waitForTimeout(60) }
@@ -22,6 +22,18 @@ test('nothing of the unfinished home screen shows through, at any shape', () => 
 test('no internet for the 3D file: says so, and "Subukan ulit" recovers', async () => {
   let down = true; await using({ broken: f => f == LIB && down }, async s => {
     const p = await open(b, s.url, { wait: false }); await bad(p); assert.match(await p.innerText('#bpm'), /internet/);
+    down = false; await p.click('#bpx'); await ready(p); assert.equal(await p.innerText('#start'), 'Simulan');
+  });
+});
+test('no internet for her 3D model: says so, and "Subukan ulit" recovers', async () => {
+  let down = true; await using({ broken: f => f == MODEL && down }, async s => {
+    const p = await open(b, s.url, { wait: false }); await bad(p); assert.match(await p.innerText('#bpm'), /internet/);
+    down = false; await p.click('#bpx'); await ready(p); assert.equal(await p.innerText('#start'), 'Simulan');
+  });
+});
+test('the code of the game does not arrive: says so, and "Subukan ulit" recovers', async () => {
+  let down = true; await using({ broken: f => /^\/assets\/all-/.test(f) && down }, async s => {
+    const p = await open(b, s.url, { wait: false }); await bad(p); assert.match(await p.innerText('#bpm'), /Naputol/);
     down = false; await p.click('#bpx'); await ready(p); assert.equal(await p.innerText('#start'), 'Simulan');
   });
 });
@@ -77,8 +89,8 @@ test('slow internet: the story voices still come before the music', () => using(
 // ---- the picture on the browser tab
 test('tab icon: named by the page, all sizes are there and really load, a face on a full tile', () => using({}, async s => {
   const p = await open(b, s.url), l = await p.$$eval('link[rel~="icon"],link[rel="apple-touch-icon"]', q => q.map(e => [e.rel, e.getAttribute('href')]));
-  assert.deepEqual(l, [['icon', 'favicon.ico'], ['icon', 'img/icon-192.png'], ['apple-touch-icon', 'img/icon-180.png']]);
+  assert.deepEqual(l, [['icon', './favicon.ico'], ['icon', './img/icon-192.png'], ['apple-touch-icon', './img/icon-180.png']]);
   const o = await p.evaluate(async l => { const out = []; for (const [, h] of l) { const m = new Image(); m.src = h; await m.decode(); const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.drawImage(m, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data, set = new Set(); let full = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 200) full++; set.add((d[i] >> 5) + '-' + (d[i + 1] >> 5) + '-' + (d[i + 2] >> 5)) } out.push([m.naturalWidth, full > 900, set.size > 20]) } return out }, l);
   assert.deepEqual(o.map(q => q.slice(1)), [[true, true], [true, true], [true, true]]); assert.equal(o[1][0], 192); assert.equal(o[2][0], 180);
-  const f = fs.readFileSync(path.join(process.env.GAME_ROOT || path.join(__dirname, '..'), 'favicon.ico')); assert.deepEqual(Array.from({ length: f.readUInt16LE(4) }, (_, i) => f[6 + i * 16]).sort((a, b) => a - b), [16, 32, 48]);
+  const f = fs.readFileSync(path.join(require('./helper').ROOT, 'favicon.ico')); assert.deepEqual(Array.from({ length: f.readUInt16LE(4) }, (_, i) => f[6 + i * 16]).sort((a, b) => a - b), [16, 32, 48]);
 }));

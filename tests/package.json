@@ -1,6 +1,6 @@
 {
   "name": "mars-ano-na-tests",
   "private": true,
-  "scripts": { "test": "node --test --test-concurrency=3" },
+  "scripts": { "test": "cd .. && npx vite build --logLevel warn && npx vite build --mode test --outDir dist-test --logLevel warn && cd tests && node --test --test-concurrency=3" },
   "devDependencies": { "playwright": "*" }
 }
