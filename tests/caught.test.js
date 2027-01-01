@@ -1,7 +1,7 @@
-const { test, before, after } = require('node:test'), assert = require('node:assert'), { serve, launch, open } = require('./helper');
+const { test, before, after } = require('node:test'), assert = require('node:assert'), { serve, launch, open, source } = require('./helper');
 // Caught: you always see her and the place around her, never a black screen, and a palusot puts you back where you were
 let s, b, code; const PL = ['Barangay', 'Palengke', 'Eskwelahan', 'Perya', 'Sayawan'];
-before(async () => { s = await serve(); b = await launch(); code = (await (await fetch(s.url)).text()).split('\n').filter(l => l.length < 20000).join('\n') });
+before(async () => { s = await serve(); b = await launch(); code = ((await (await fetch(s.url)).text()) + source()).split('\n').filter(l => l.length < 20000).join('\n') });
 after(async () => { await b.close(); s.close() });
 const page = async (o = {}) => { const p = await open(b, s.url, { width: 740, height: 360, tb: 5, ...o }); await p.evaluate(() => { window.requestAnimationFrame = () => 0 }); await p.waitForTimeout(150); return p };
 const START = r => `cr=${r};setLv(1);world();reset();$('title').hidden=$('story').hidden=$('hint').hidden=$('talk').hidden=true;$('hud').hidden=false;const fresh=(t=0)=>{reset();mode='play';hidden=null;G.intro=false;A.first=false;G.pl=[];G.pal=1;G.sn=G.fire=G.amp=1e9;if(CC&&court()){G.t=t;CC.move(.05,t)}},step=(n=1)=>{for(let i=0;i<n;i++)tick(1/60)},grab=(x,z,y,t)=>{fresh(t);P.x=x;P.z=z;P.yaw=y;push3();A.x=P.x+.7;A.z=P.z;const at=[P.x,P.z,A.x,A.z];caught();for(let i=0;i<200&&mode=='caught';i++)tick(1/60);return at},seen=()=>sc.children.filter(o=>o.visible&&!o.isSprite).length;

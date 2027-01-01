@@ -1,7 +1,7 @@
-const { test, before, after } = require('node:test'), assert = require('node:assert'), { serve, launch, open } = require('./helper');
+const { test, before, after } = require('node:test'), assert = require('node:assert'), { serve, launch, open, source } = require('./helper');
 // What everybody says: the reason they are in each place, who says po, one voice and one colour for each person
 let s, b, p, code; const PL = ['Barangay', 'Palengke', 'Eskwelahan', 'Perya', 'Sayawan'], A5 = [0, 1, 2, 3, 4];
-before(async () => { s = await serve(); b = await launch(); p = await open(b, s.url, { width: 740, height: 360, tb: 5 }); await p.evaluate(() => { window.requestAnimationFrame = () => 0 }); await p.waitForTimeout(200); code = (await (await fetch(s.url)).text()).split('\n').filter(l => l.length < 20000).join('\n') });
+before(async () => { s = await serve(); b = await launch(); p = await open(b, s.url, { width: 740, height: 360, tb: 5 }); await p.evaluate(() => { window.requestAnimationFrame = () => 0 }); await p.waitForTimeout(200); code = ((await (await fetch(s.url)).text()) + source()).split('\n').filter(l => l.length < 20000).join('\n') });
 after(async () => { assert.deepEqual(p.errors, []); await b.close(); s.close() });
 const START = r => `cr=${r};setLv(1);world();reset();$('title').hidden=$('story').hidden=$('hint').hidden=$('talk').hidden=true;$('hud').hidden=false;mode='play';hidden=null;G.intro=false;A.first=false;A.st='roam';A.x=17;A.z=-12;A.list=[[17,-12]];A.wait=1e9;A.path=[];G.sn=G.fire=G.amp=1e9;G.pl=[];const step=(n=1)=>{for(let i=0;i<n;i++)tick(1/60)};`;
 const run = (r, q) => p.evaluate(q => __e(q), `(()=>{${START(r)}${q}})()`);
