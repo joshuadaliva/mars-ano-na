@@ -62,7 +62,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          disable-animations: true
+          disable-animations: false  # like a real phone: without them the notifications never close all the way
           script: bash android/open-on-phone.sh
       - uses: actions/upload-artifact@v4
         if: always()
