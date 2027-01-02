@@ -60,7 +60,15 @@ await pausesIt('paused', back); await ask("document.querySelector('#menu [data-m
 await pausesIt('a call pauses the round', () => adb('emu gsm call 5551234'), () => adb('emu gsm cancel 5551234')); await until('and makes it silent', sounds(false), 15); await sleep(1500); picture('5-call');
 adb('emu gsm cancel 5551234'); await until('the sound is back after the call', sounds(true), 30); if (!await ask(SET)) throw new Error('it must stay paused');
 await ask("document.querySelector('#menu [data-m=home]').click()"); await until('home', "!document.getElementById('title').hidden", 15);
-back(); for (let i = 0; front(); i++) { if (i > 20) throw new Error('back did not leave the app'); await sleep(500) } console.log('ok: back on the home screen leaves the app'); await until('silent when left', sounds(false), 15);
+// sometimes the phone itself takes the button (just after a call). Then the game never hears it, and we press again. Hearing it and staying is a fault of the game
+await ask("window.backs=0;Capacitor.Plugins.App.addListener('backButton',()=>{window.backs++}).then(()=>1)");
+for (let n = 1; ; n++) {
+  back(); for (let i = 0; front() && i < 16; i++) await sleep(500);
+  if (!front()) break;
+  const seen = await ask("JSON.stringify({backs,update:!document.getElementById('upd').hidden,title:!document.getElementById('title').hidden,hidden:document.hidden})"); console.log('note: still in the app after back', n, seen, show(bars()));
+  if (JSON.parse(seen).backs || n > 2) throw new Error('back did not leave the app');
+}
+console.log('ok: back on the home screen leaves the app'); await until('silent when left', sounds(false), 15);
 // last, because on some starts of the virtual phone its notifications never close all the way: then the phone itself holds the bar out (and takes the back button)
 adb('shell am start -W -n com.marsanona.game.test/com.marsanona.game.MainActivity'); await gone('no bars when coming back to the game');
 adb('shell cmd statusbar expand-notifications'); { let b; for (const t = Date.now(); Date.now() - t < 15000 && !/Notification/.test((b = bars()).top);) await sleep(300); console.log('notifications', show(b)) } await sleep(1000); back(); await gone('no bars after looking at the notifications');
