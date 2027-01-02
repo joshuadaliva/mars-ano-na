@@ -47,12 +47,17 @@ jobs:
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           (cd android && ./gradlew assembleDebug --no-daemon)
           mv android/app/build/outputs/apk/debug/app-debug.apk mars-ano-na-virtual.apk
+          # the same with a higher number: a newer app
+          (cd android && BUILD_NUMBER=$((BUILD_NUMBER + 1)) ./gradlew assembleDebug --no-daemon)
+          mv android/app/build/outputs/apk/debug/app-debug.apk mars-ano-na-newer.apk
         env:
           BUILD_NUMBER: ${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
           name: only-for-the-virtual-phone
-          path: mars-ano-na-virtual.apk
+          path: |
+            mars-ano-na-virtual.apk
+            mars-ano-na-newer.apk
           retention-days: 1
 
   open:

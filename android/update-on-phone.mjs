@@ -32,5 +32,5 @@ await site(cut); await until('it offers the one that breaks', SEE, 30); await as
 await site(bad); await until('it offers the one that does not open', SEE, 30); await ask("document.getElementById('upg').click()"); await until('the broken version is tried', `${VERSION}.then(v=>v=='bad')`, 120); picture('u3-broken');
 await until('and it goes back to the one that works', `${VERSION}.then(v=>v=='good'&&${LOADED})`, 150); if (await ask("localStorage.getItem('nena-name')") != 'Ana') throw new Error('the name is gone');
 // a new app over the old one brings its own, newer game
-adb('install -r mars-ano-na-virtual.apk'); adb(START); await connect(); await until('the app opens after it was installed again', LOADED); console.log('ok: version now', await ask(VERSION));
+adb('install -r mars-ano-na-newer.apk'); adb(START); await connect(); await until('a newer app starts with its own game, not with an old download', `${VERSION}.then(v=>v=='${now.id}'&&${LOADED})`); if (await ask("localStorage.getItem('nena-name')") != 'Ana') throw new Error('the name is gone');
 console.log('no errors'); process.exit(0);

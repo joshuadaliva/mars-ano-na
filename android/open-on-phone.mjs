@@ -23,7 +23,15 @@ if (!await ask("document.getElementById('set').hidden")) throw new Error('the ro
 const adb = c => execSync('adb ' + c).toString(), back = () => adb('shell input keyevent 4'), front = () => /topResumedActivity=.*marsanona/.test(adb('shell dumpsys activity activities'));
 const SET = "!document.getElementById('set').hidden", PLAYING = "document.getElementById('set').hidden&&!document.getElementById('hud').hidden&&document.getElementById('title').hidden";
 const sounds = on => `window.testSound&&testSound.state=='${on ? 'running' : 'suspended'}'`;
-back(); await until('back pauses the round', SET, 15);
+// nobody plays, so now and then Aling Maria is faster than the back button. While she catches you that button does nothing, so then: home, and a new round
+for (let n = 1; ; n++) {
+  back(); let paused = false; for (const t = Date.now(); !paused && Date.now() - t < 6000; await sleep(300)) paused = await ask(SET);
+  if (paused) { console.log('ok: back pauses the round'); break }
+  if (n > 3 || !await ask("/HULI KA/.test(document.body.innerText)||!document.getElementById('end').hidden")) throw new Error('back did not pause the round | ' + await ask('document.body.innerText.slice(0,300)'));
+  console.log('note: caught before the back button, a new round'); await until('the end screen', "!document.getElementById('end').hidden", 60); back(); await until('home', "!document.getElementById('title').hidden", 15);
+  await ask("document.getElementById('start').click()"); await sleep(500); await ask("document.getElementById('story').hidden||document.getElementById('skip').click()");
+  await until('the round has started', "!document.getElementById('hud').hidden&&document.getElementById('story').hidden&&(document.getElementById('hint').hidden||(document.getElementById('hx').click(),false))");
+}
 // the phone's own bars (while the round is paused, so nobody gets caught): a swipe from the edge brings them out, then they must go away by themselves
 const bars = () => { const d = adb('shell dumpsys window').split('\n').map(l => l.trim()), q = d.filter(l => /type=(navigation|status)Bars/.test(l)); if (!q.length) throw new Error('cannot read the state of the bars');
   return { out: [...new Set(q.filter(l => /visible=true/.test(l)).map(l => l.match(/type=(\w+)/)[1]))].join(), top: (d.find(l => l.startsWith('mCurrentFocus=')) || '').replace(/.* /, ''), more: d.filter(l => /ransientTypes|FORCE_SHOW_NAV/.test(l)).join(' ').slice(0, 200), held: d.includes('mControlTarget=PermanentControlTarget') } };
