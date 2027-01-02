@@ -49,8 +49,8 @@ async function startUpdates(p,version){
   await p.addListener('download',e=>{const n=Math.min(99,Math.floor(e.percent));if(updS=='load'&&pct<100&&n>pct){pct=n;updDraw()}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-asked>36e5)updCheck()});
   await updCheck()}
-// which version this is, in Settings. The number is the time it was made
-const made=json('build.json',15000).then(q=>{now=q;$('ver').textContent='Bersyon: '+new Date(q.version*1000).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}).catch(()=>{});
+// which version this is, in Settings and on the home screen. The number is the time it was made
+const made=json('build.json',15000).then(q=>{now=q;$('ver').textContent=$('kver').textContent='Bersyon: '+new Date(q.version*1000).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}).catch(()=>{});
 if(inApp)addEventListener('game-ready',async()=>{
   try{const[{CapacitorUpdater:p},{App}]=await Promise.all([import('@capgo/capacitor-updater'),import('@capacitor/app')]);
     await p.notifyAppReady();   // the game is on the screen: keep this version
