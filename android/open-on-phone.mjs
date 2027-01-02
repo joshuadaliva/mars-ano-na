@@ -28,7 +28,11 @@ const pausesIt = async (what, act, undo = () => {}) => { for (let n = 1; ; n++) 
   act(); let paused = false; for (const t = Date.now(); !paused && Date.now() - t < 10000; await sleep(300)) paused = await ask(SET);
   if (paused) return console.log('ok:', what);
   if (n > 3 || !await ask("/HULI KA/.test(document.body.innerText)||!document.getElementById('end').hidden")) throw new Error('never happened: ' + what + ' | ' + await ask('document.body.innerText.slice(0,300)'));
-  console.log('note: she caught us first, so a new round'); undo(); await until('the end screen', "!document.getElementById('end').hidden", 60); back(); await until('home', "!document.getElementById('title').hidden", 15);
+  console.log('note: she caught us first'); undo();
+  // first she waits for an excuse (the game with the ball). If she believes it the round goes on, else it is over
+  await until('the excuse, or the end screen', "!document.getElementById('sing').hidden||!document.getElementById('end').hidden", 60);
+  if (await ask("!document.getElementById('sing').hidden")) { await ask("document.getElementById('sg').dispatchEvent(new PointerEvent('pointerdown',{cancelable:true}))"); await until('she heard it', "document.getElementById('sing').hidden", 60); await sleep(1000); if (await ask("document.getElementById('end').hidden")) continue }
+  back(); await until('home', "!document.getElementById('title').hidden", 15);
   await ask("document.getElementById('start').click()"); await sleep(500); await ask("document.getElementById('story').hidden||document.getElementById('skip').click()");
   await until('the round has started', "!document.getElementById('hud').hidden&&document.getElementById('story').hidden&&(document.getElementById('hint').hidden||(document.getElementById('hx').click(),false))") } };
 await pausesIt('back pauses the round', back);
